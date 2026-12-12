@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/ThorFuchs/Swift-PlantUML/security/advisories/new
+    about: Please keep security-sensitive details out of public issues.
+  - name: PlantUML language and diagram features
+    url: https://plantuml.com
+    about: Questions about PlantUML's own language belong to the PlantUML project.

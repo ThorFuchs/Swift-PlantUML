@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    name: Scripts, engine and bundle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check shell scripts
+        run: shellcheck Scripts/*.sh
+      - name: Check Python scripts
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile Scripts/*.py
+      - name: Check the host scripts
+        run: |
+          node --check Sources/PlantUML/Resources/prelude.js
+          node --check Sources/PlantUML/Resources/host.js
+      - name: Test the engine without code generation
+        run: node Tests/Engine/engine-test.mjs "$RUNNER_TEMP/engine-svg"
+      - name: Check the bundle against npm
+        run: Scripts/update-upstream.sh --check
+      - name: Check the bundled fonts
+        run: Scripts/update-fonts.sh --check
+      - name: Check JSON manifests
+        run: python3 -c 'import json, sys; [json.load(open(p, encoding="utf-8")) for p in sys.argv[1:]]' Upstream.json
+      - name: Upload engine renderings
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: engine-svg
+          path: ${{ runner.temp }}/engine-svg
+          if-no-files-found: ignore
+
+  apple:
+    name: Apple platforms / Xcode 27.2
+    runs-on: xcode-27
+    timeout-minutes: 50
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      # Until Swift-GraphViz 0.1.0 is tagged, CI builds it from this branch (or main) instead.
+      GRAPHVIZ_BRANCH: claude/initial-bridge
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          xcodebuild -version | grep -Fx 'Xcode 27.2'
+          swift --version | grep -F 'Apple Swift version 6.4.2 '
+      - name: Use Swift-GraphViz from source until 0.1.0 is released
+        run: |
+          remote=https://github.com/ThorFuchs/Swift-GraphViz.git
+          if git ls-remote --exit-code --tags "$remote" refs/tags/0.1.0 > /dev/null; then
+            echo "Swift-GraphViz 0.1.0 is released; using it."
+            exit 0
+          fi
+          branch=$GRAPHVIZ_BRANCH
+          git ls-remote --exit-code --heads "$remote" "$branch" > /dev/null || branch=main
+          git clone --depth 1 --branch "$branch" "$remote" "$RUNNER_TEMP/Swift-GraphViz"
+          rustup toolchain install 1.94.1 --profile minimal
+          rustup default 1.94.1
+          rustup target add aarch64-apple-darwin aarch64-apple-ios-sim
+          (cd "$RUNNER_TEMP/Swift-GraphViz" && Scripts/build-xcframework.sh aarch64-apple-darwin aarch64-apple-ios-sim)
+          sed -i '' "s|.package(url: \"https://github.com/ThorFuchs/Swift-GraphViz.git\", from: \"0.1.0\")|.package(path: \"$RUNNER_TEMP/Swift-GraphViz\")|" Package.swift
+          grep -F "$RUNNER_TEMP/Swift-GraphViz" Package.swift
+          echo "DOCC_XCFRAMEWORK_DIRS=$RUNNER_TEMP/Swift-GraphViz/Artifacts" >> "$GITHUB_ENV"
+      - name: Build and validate DocC
+        run: Scripts/build-docc.sh "$RUNNER_TEMP/plantuml-docc-build" "$RUNNER_TEMP/PlantUML.doccarchive"
+      - name: Test macOS
+        run: swift test
+      - name: Test macOS release
+        run: swift test -c release
+      - name: Measure release rendering time
+        run: SWIFT_PLANTUML_BENCHMARK=1 swift test -c release --filter RenderBenchmark
+      - name: Test iOS simulator
+        timeout-minutes: 15
+        run: |
+          simulator=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for runtime, group in devices.items()
+                     if runtime.endswith("iOS-27-2") for d in group if d["name"] == "iPhone 17"))
+          ')
+          state=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          groups = json.load(sys.stdin)["devices"].values()
+          print(next(d["state"] for group in groups for d in group if d["udid"] == sys.argv[1]))
+          ' "$simulator")
+          if [ "$state" != Booted ]; then xcrun simctl boot "$simulator"; fi
+          xcrun simctl bootstatus "$simulator" -b
+          xcodebuild test -scheme Swift-PlantUML \
+            -destination "platform=iOS Simulator,id=$simulator" \
+            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO

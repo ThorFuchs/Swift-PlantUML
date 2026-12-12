@@ -1,0 +1,26 @@
+{
+  "package": {
+    "name": "@plantuml/core",
+    "version": "1.2026.10",
+    "npmIntegrity": "sha512-m67zsiUiJGAUfrk7xM2i3b9Y8HPefXder+v7STblGZgW96GUOnJTCBfJAX1d9ElDzV9d7zrEJO9S7/FHfkaGMg=="
+  },
+  "files": {
+    "plantuml.js": "7e3d7b4e2730f060ec1428841f4c59b65d82ef51029d4fc9c87bef0bb6771413",
+    "themes.js": "6b6d2ef1590a29dfc24c1462b56dfd3b31757724da3627af5ea15dc1e991bb6d",
+    "openiconic.js": "b34a6d7c0315ad4c1d780bcfe92e7bfa89abbd4fa20ae419e3409f1cc4f56c52",
+    "emoji.js": "e3b97a103b48bb00a6d77cf0667f3a0fda0a3799cfbc5e22494fcde024a18e49"
+  },
+  "fonts": {
+    "name": "Liberation Fonts 2.1.5",
+    "source": "Ubuntu 24.04 fonts-liberation 1:2.1.5-3",
+    "license": "OFL-1.1",
+    "files": {
+      "LiberationSans-Regular.ttf": "4659bc0c58c5028dd488ec928d41d9265db43d9b669fc14ca8b0832daca7b144",
+      "LiberationSans-Bold.ttf": "3973aa5054fb467dd5627245d3dc82e37bf16fe075756156a570455871351582",
+      "LiberationSans-Italic.ttf": "830c5fa600505fb4c1a271b4271c53c44bae43f492b2a240d0e98a3a7a380121",
+      "LiberationSans-BoldItalic.ttf": "c80fa7f2ffa0e01d4d8dcd6a6d1e43eda665222d1b4db597dde1174c456006cf",
+      "LiberationMono-Regular.ttf": "395fa5ab8d40c8eba390ced528744ea75a7f69aabf3e68b6f925ca0e39a27370",
+      "LiberationMono-Bold.ttf": "626655e94dd82f3f42549daf995c921b0915fa8ab1f4b839559e8892ea41d240"
+    }
+  }
+}

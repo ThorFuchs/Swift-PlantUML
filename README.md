@@ -1,1 +1,64 @@
 # Swift-PlantUML
+
+[PlantUML](https://plantuml.com) diagrams for SwiftUI and document export on
+macOS and iOS: rendered on the device into deterministic SVG, vector PDF and
+PNG, without a server, a Java runtime or WebKit.
+
+- **The real PlantUML.** PlantUML 1.2026.10's official JavaScript build runs in
+  JavaScriptCore: sequence, activity, class, component, state, use case,
+  deployment, object, mind map, WBS, Gantt, JSON, YAML, Salt, timing and more.
+- **Graphviz built in.** Graph diagrams are laid out by Graphviz 16.1 through
+  [Swift-GraphViz](https://github.com/ThorFuchs/Swift-GraphViz): no `dot` binary.
+- **Vector PDF without WebKit.** [Swift-VectorKit](https://github.com/ThorFuchs/Swift-VectorKit)
+  draws the SVG with the same bundled fonts that measured the text.
+- **Self-contained diagrams.** Includes, URLs, JSON loading and images are
+  rejected with their position; links are removed; the SVG is checked.
+- **Deterministic.** The same source gives the same bytes on every device.
+
+```swift
+import PlantUML
+
+PlantUMLView("""
+    Alice -> Bob : request
+    Bob --> Alice : response
+    """)
+
+let artwork = try await PlantUMLRenderer.shared.render("class Renderer\nRenderer --> Artwork")
+let pdf = artwork.pdf               // vector PDF
+let png = try artwork.png(scale: 2) // PNG at 2x
+let svg = try PlantUMLEngine.shared.svg("A -> B").svg // any thread
+```
+
+## Installation
+
+```swift
+.package(url: "https://github.com/ThorFuchs/Swift-PlantUML.git", from: "0.1.0"),
+```
+
+Add the product `PlantUML` to your target. SwiftPM downloads the prebuilt
+Graphviz and VectorKit bridges; no Rust or Java toolchain is needed.
+
+## Requirements
+
+- Swift 6.4 tools and Xcode 27.2 or newer.
+- macOS 14 or iOS 17. visionOS isn't supported yet: the Rust bridges of the
+  dependencies have no visionOS build.
+
+## How it works
+
+PlantUML's JavaScript build expects a browser. A small bundled script gives
+it the parts it uses: SVG elements, a serializer, text measurement backed by
+CoreText with the bundled Liberation fonts, and timers that the engine runs
+itself. Graphviz requests go to Swift-GraphViz. See
+[Documentation/ARCHITECTURE-PLAN.md](Documentation/ARCHITECTURE-PLAN.md) and
+[Documentation/SPIKE-RESULTS.md](Documentation/SPIKE-RESULTS.md).
+
+Not supported: Ditaa, LaTeX and math diagrams (not in PlantUML's MIT build),
+the standard library (`!include <C4/…>`), and `@startdot` (use Swift-GraphViz).
+
+## License
+
+Swift-PlantUML is licensed under [Apache-2.0](LICENSE). It bundles PlantUML
+(MIT) and the Liberation fonts (OFL-1.1); see [NOTICE](NOTICE) and
+[Licenses/THIRD-PARTY.md](Licenses/THIRD-PARTY.md). It isn't affiliated with
+the PlantUML project.
