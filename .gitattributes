@@ -3,5 +3,7 @@
 *.sh text eol=lf
 *.js text eol=lf
 *.html text eol=lf
-Sources/PlantUML/Resources/plantuml/** linguist-vendored
+# Upstream files are kept byte for byte; Upstream.json records their checksums.
+Sources/PlantUML/Resources/plantuml/** -text linguist-vendored
+Licenses/PlantUML-LICENSE.txt -text
 *.ttf binary
