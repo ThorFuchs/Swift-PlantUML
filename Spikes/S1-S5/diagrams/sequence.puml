@@ -1,0 +1,16 @@
+@startuml
+actor User
+participant "Web App" as App
+database DB
+User -> App : login(name, password)
+activate App
+App -> DB : SELECT user
+DB --> App : row
+alt valid
+  App --> User : 200 OK
+else invalid
+  App --> User : 401
+end
+deactivate App
+note right of DB : Ünïcødé & <xml>
+@enduml

@@ -1,0 +1,14 @@
+@startuml
+left to right direction
+actor Guest as g
+package Professional {
+  actor Chef as c
+}
+rectangle Restaurant {
+  usecase "Eat Food" as UC1
+  usecase "Pay for Food" as UC2
+}
+g --> UC1
+g --> UC2
+c --> UC1 : <b>cooks</b>
+@enduml

@@ -1,0 +1,9 @@
+@startuml
+node server [[https://example.com/server]] {
+  artifact app.war
+}
+cloud "Internet"
+database "Postgres" as db #lightblue
+server --> db : "JDBC «secure»"
+Internet --> server
+@enduml

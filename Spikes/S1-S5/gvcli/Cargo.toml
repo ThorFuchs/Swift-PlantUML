@@ -1,0 +1,14 @@
+[package]
+name = "gvcli"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+graphviz-pure = "=1.2.0"
+graphviz-pure-core = "=1.2.0"
+graphviz-pure-parser = "=1.2.0"
+roxmltree = "=0.21.2"
+
+[profile.release]
+opt-level = 2

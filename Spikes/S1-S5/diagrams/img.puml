@@ -1,0 +1,3 @@
+@startuml
+Alice -> Bob : <img:https://example.com/x.png> <img:/etc/passwd>
+@enduml

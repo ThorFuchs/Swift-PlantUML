@@ -1,0 +1,11 @@
+@startuml
+package "App" {
+  [UI] --> [Renderer]
+}
+node "Engines" {
+  [Renderer] --> [JavaScriptCore]
+  [Renderer] --> [Rust bridge]
+}
+database "Store" as S
+[Renderer] ..> S
+@enduml

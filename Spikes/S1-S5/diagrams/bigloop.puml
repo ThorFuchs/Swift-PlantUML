@@ -1,0 +1,7 @@
+@startuml
+!$i = 0
+!while $i < 300
+A$i -> B$i
+!$i = $i + 1
+!endwhile
+@enduml

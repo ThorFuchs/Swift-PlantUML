@@ -1,0 +1,11 @@
+@startuml
+[*] --> Idle
+Idle --> Loading : prewarm
+Loading --> Ready
+state Ready {
+  [*] --> Waiting
+  Waiting --> Rendering : render
+  Rendering --> Waiting
+}
+Ready --> [*] : reset
+@enduml

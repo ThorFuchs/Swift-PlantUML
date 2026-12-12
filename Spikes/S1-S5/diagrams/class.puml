@@ -1,0 +1,11 @@
+@startuml
+class Renderer {
+  +render(source: String) : Artwork
+  -cache : [Key: Artwork]
+}
+interface ArtworkStore
+class MemoryArtworkStore
+ArtworkStore <|.. MemoryArtworkStore
+Renderer o-- ArtworkStore
+Renderer ..> Artwork : creates
+@enduml

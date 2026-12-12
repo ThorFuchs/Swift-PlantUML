@@ -1,0 +1,15 @@
+@startuml
+start
+:Read input;
+if (valid?) then (yes)
+  :Render;
+  fork
+    :SVG;
+  fork again
+    :PDF;
+  end fork
+else (no)
+  :Report error;
+endif
+stop
+@enduml

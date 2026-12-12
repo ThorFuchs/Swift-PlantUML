@@ -1,8 +1,10 @@
 # Swift-PlantUML architecture plan
 
-Status: plan, 12 December 2026. Nothing here is implemented yet. Decisions that
-need the owner are marked **Decision**; spike results replace assumptions
-marked **Spike**.
+Status: plan, 12 December 2026. The spikes assumed the recommended runtime
+(D1), font (D2), no stdlib (D3) and the exclusions (D4); the owner's final
+confirmation is pending. Spikes S1–S5 passed; see
+[SPIKE-RESULTS.md](SPIKE-RESULTS.md). D5 is no longer needed, and the sections
+below are updated where the spikes changed the plan.
 
 Swift-PlantUML renders [PlantUML](https://plantuml.com) text to SVG, PDF and
 PNG on macOS and iOS, in-process and offline. There is no Java runtime, no
@@ -67,12 +69,9 @@ PlantUML text
   - This replaces `viz-global.js`, so there is no WebAssembly in JavaScriptCore
     (JIT-less WebAssembly isn't available on iOS 17) and no second Graphviz
     copy. It also brings Graphviz 16.1 instead of 14.1.1.
-  - The DOT comes from PlantUML, not from the user, so it gets a trusted
-    "generated DOT" entry point in Swift-GraphViz. That entry point keeps the
-    limits and the output check, but skips the attribute policy for things
-    PlantUML legitimately sets.
-  - **Spike S2** confirms that PlantUML's Svek reader works with graphviz-pure's
-    SVG. Svek finds nodes by their fill colours (`getPointsWithThisColor`).
+  - PlantUML's DOT is purely geometric, and Swift-GraphViz's public
+    `GraphvizEngine` accepts it with its full attribute policy. Spike S2 found
+    the resulting PlantUML SVG byte-identical to the Viz.js reference.
 - **PDF and PNG from Swift-VectorKit**, as in Swift-GraphViz.
   - They come from the SVG with the same bundled font that measured the text,
     so layout and drawing agree.
@@ -131,9 +130,9 @@ host hooks close every way out:
 | `<img:…>`, sprite URLs, `[[url]]` links | Rejected in Swift when they name a URL or a file. The output check also removes any `href`, `xlink:href` or `<image>` that isn't `#…` or `data:image/png` / `data:image/svg+xml` from PlantUML's own sprites (the exact list comes from Spike S3) |
 | `javascript:` links | Never enabled (`PLANTUML_ALLOW_JAVASCRIPT_IN_LINK` stays unset) |
 | `%getenv`, `%date`, `%now` | `%getenv` returns nothing (there is no environment in the context). `Date` is fixed in the prelude, so output is deterministic |
-| Preprocessor loops and recursion (`!while`, `!procedure`, `!function`) | **Spike S5.** Either PlantUML's own loop and recursion limits suffice, or Swift rejects `!while` and caps the preprocessor work through a counter in the prelude. A JavaScriptCore context can't be interrupted with public API, so every bound must be in the code |
+| Preprocessor loops and recursion (`!while`, `!procedure`, `!function`) | PlantUML's own limits stop both in about 120 ms (Spike S5), and the source length limit bounds the rest |
 | Large output | `maxSvgSize`, `maximumDimension` and VectorKit's pixel limit |
-| Script-tag injection for themes and stdlib | The DOM shim's `<script>` elements never load anything. Themes come from the bundled `themes.js`, evaluated once at start-up |
+| Script-tag injection for themes and stdlib | The DOM shim's `<script>` elements never load anything. The stdlib loader evaluates only the bundled `themes.js`, `openiconic.js` and `emoji.js` (data: SVG paths and theme text) and refuses every other name |
 
 As in every package, the output isn't a sanitization boundary. It is checked to
 contain only drawing elements.
@@ -146,6 +145,8 @@ contain only drawing elements.
 - Text widths come from CoreText with a bundled font (**Decision D2**).
   PlantUML's default `SansSerif` is mapped to it. VectorKit draws with the same
   font file.
+- `Date`'s local-time methods are pinned to UTC, so `%date` doesn't follow the
+  device's time zone.
 - Graphviz layout is deterministic (Swift-GraphViz guarantees identical SVG on
   every platform).
 
@@ -170,8 +171,7 @@ contain only drawing elements.
 ## Dependencies
 
 - **Swift-VectorKit** `from: "0.1.0"` for PDF and PNG.
-- **Swift-GraphViz** `from: "0.1.0"`. It needs the "generated DOT" entry point,
-  so this package waits for a Swift-GraphViz 0.2.0 that adds it.
+- **Swift-GraphViz** `from: "0.1.0"`, through its public `GraphvizEngine`.
 - **Swift-JSON** only if options grow JSON input. Not planned.
 
 ## Tests and CI
@@ -210,9 +210,9 @@ The contract's suites apply, plus:
   Later, add a small allow-list (for example C4-PlantUML, MIT) with its
   licences.
 - **D4:** Ditaa and LaTeX excluded in 0.1. Recommended: yes.
-- **D5:** Swift-GraphViz gets a "generated DOT" entry point (0.2.0) for this
-  package. Recommended: yes. The alternative is Smetana only, which is less
-  complete.
+- **D5:** dropped after S2. No Swift-GraphViz change is needed.
+- **D6 (new):** Bundle `emoji.js` (1.9 MB) so `<:emoji:>` works, or leave it
+  out and reject emoji. Recommended: bundle it; it is data only (SVG paths).
 
 ## Contract changes this package brings
 
