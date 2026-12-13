@@ -124,7 +124,7 @@ struct EngineTests {
     @Test("A render that misses its deadline fails at once, and the engine keeps working")
     func deadline() throws {
         // Hundreds of sequence participants take PlantUML minutes to lay out, in one script call.
-        let slow = (0..<300).map { "A\($0) -> B\($0)" }.joined(separator: "\n")
+        let slow = (0..<250).map { "A\($0) -> B\($0)" }.joined(separator: "\n")
         let engine = PlantUMLEngine(timeout: .seconds(5))
         // Loading PlantUML takes about a second, longer under parallel tests; load it outside the deadline.
         engine.prewarm()
