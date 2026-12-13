@@ -111,12 +111,13 @@ struct EngineTests {
     func tooLarge() {
         let sequence = "@startuml\n" + (0..<300).map { "A\($0) -> B\($0)" }.joined(separator: "\n") + "\n@enduml"
         #expect(throws: PlantUMLError.self) { try engine.svg(sequence) }
-        let graph = (0..<900).map { "A\($0) -> B\($0)" }.joined(separator: "\n")
+        let graph = (0..<250).map { "A\($0) -> B\($0)" }.joined(separator: "\n")
         do {
             _ = try engine.svg(graph)
             Issue.record("expected a parse error")
         } catch PlantUMLError.parse(let diagnostic) {
-            #expect(diagnostic.message.contains("larger than"), "\(diagnostic)")
+            // PlantUML's own size check or Graphviz's, whichever is reached first.
+            #expect(diagnostic.message.contains("too large") || diagnostic.message.contains("larger than"), "\(diagnostic)")
         } catch {
             Issue.record("unexpected \(error)")
         }
