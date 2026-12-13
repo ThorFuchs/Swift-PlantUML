@@ -71,7 +71,9 @@ with the package (Liberation Sans in Swift-PlantUML and Swift-AntV).
 - A DOM prelude provides only what the engine calls: elements, attributes,
   a serializer, `getBBox` for text, and a canvas 2D context whose
   `measureText` comes from CoreText. Its `<script>` elements never load, and
-  `fetch`, `XMLHttpRequest`, `Image` and `WebSocket` are absent. Timers and
+  `fetch`, `XMLHttpRequest` and `WebSocket` are absent. An engine whose type
+  checks need `Image` gets an inert class whose constructor throws, so nothing
+  can be loaded through it. Timers and
   animation frames are queued for the host, which runs them until the render
   completes; the clock is fixed and `Math.random` is seeded for each render.
 - JavaScriptCore can't interrupt a script. An engine whose layout can run for
