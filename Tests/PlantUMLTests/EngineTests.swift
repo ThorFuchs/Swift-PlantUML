@@ -5,7 +5,11 @@ import Testing
 
 @Suite("Engine")
 struct EngineTests {
-    let engine = PlantUMLEngine.shared
+    /// One engine for the whole suite, so tests also check that renders don't affect each other. Its
+    /// deadline is generous: these tests check output, and on the iOS simulator renders run while the
+    /// deadline test's abandoned render still uses a core.
+    static let suiteEngine = PlantUMLEngine(timeout: .seconds(60))
+    let engine = EngineTests.suiteEngine
 
     @Test("Every sample renders to a checked SVG", arguments: Samples.all)
     func samplesRender(sample: Samples.Sample) throws {
@@ -319,9 +323,9 @@ struct EngineTests {
     @Test("A render that misses its deadline fails at once, and the engine keeps working")
     func deadline() throws {
         // Hundreds of sequence participants take PlantUML minutes to lay out, in one script call:
-        // 250 take seconds, and each hundred more takes several times as long, so 400 stay far
-        // over the deadline in release builds on fast machines too.
-        let slow = (0..<400).map { "A\($0) -> B\($0)" }.joined(separator: "\n")
+        // 300 take several seconds even in release builds, and twice as long as 250, which was
+        // enough in every build. The abandoned render keeps a core busy until it finishes, so not more.
+        let slow = (0..<300).map { "A\($0) -> B\($0)" }.joined(separator: "\n")
         // The deadline also covers the first render in the fresh context below, which takes seconds on a
         // loaded simulator while the abandoned render still runs.
         let engine = PlantUMLEngine(timeout: .seconds(5))
