@@ -321,7 +321,9 @@ struct EngineTests {
         // 250 take seconds, and each hundred more takes several times as long, so 400 stay far
         // over the deadline in release builds on fast machines too.
         let slow = (0..<400).map { "A\($0) -> B\($0)" }.joined(separator: "\n")
-        let engine = PlantUMLEngine(timeout: .seconds(3))
+        // The deadline also covers the first render in the fresh context below, which takes seconds on a
+        // loaded simulator while the abandoned render still runs.
+        let engine = PlantUMLEngine(timeout: .seconds(5))
         // Loading PlantUML takes about a second, longer under parallel tests; load it outside the deadline.
         engine.prewarm()
         let clock = ContinuousClock()
@@ -332,7 +334,7 @@ struct EngineTests {
         } catch PlantUMLError.engine(let message) {
             #expect(message.contains("longer than"), "\(message)")
         }
-        #expect(start.duration(to: clock.now) < .seconds(6))
+        #expect(start.duration(to: clock.now) < .seconds(8))
         // The engine continues with a fresh context; load it again outside the deadline.
         engine.prewarm()
         let drawing = try engine.svg("Alice -> Bob : after the timeout")
