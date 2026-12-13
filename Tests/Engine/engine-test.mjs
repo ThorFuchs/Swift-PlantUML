@@ -98,6 +98,24 @@ const include = await render(engine, '@startuml\n!include local.puml\n@enduml');
 assert.match(include.svg, /cannot include local\.puml/);
 const loop = await render(engine, '@startuml\n!while 1\n!endwhile\n@enduml');
 assert.match(loop.svg, /Infinite loop/);
+
+// What the engine returns for constructs it can't draw. Swift turns these into
+// parse errors (PlantUMLSource.unsupportedTypes, ownMarkerTypes and diagnose).
+for (const type of ['chronology', 'files', 'board', 'git', 'hcl', 'wire', 'flow', 'bpm', 'def', 'explain']) {
+  const result = await render(engine, `@start${type}\nA\n@end${type}`);
+  assert.match(result.svg, />Diagram not supported by this release of PlantUML</, `@start${type}`);
+  assert.match(result.svg, new RegExp(`>@start${type}<`), `@start${type}: directive named`);
+}
+for (const source of ['@startditaa\n+--+\n@endditaa', '@startuml\nnwdiag {\n  network lan {\n    a;\n  }\n}\n@enduml']) {
+  assert.match((await render(engine, source)).failure, /Unsupported diagram type/);
+}
+assert.match((await render(engine, '@startuml\npacketdiag {\n  0-15: Port\n}\n@enduml')).svg, /Assumed diagram type: sequence/);
+const rule = await render(engine, '@startcreole\nThe plan\n----\nThe result\n@endcreole');
+assert.match(rule.failure, /UnsupportedOperationException: .*UHorizontalLine/);
+assert.equal(typeof (await render(engine, '@startcreole\ntext\n  ----\ntext\n@endcreole')).svg, 'string');
+const media = await render(engine, '@startuml\n<style>\n@media dark {\n  class { BackgroundColor #1E1B4B }\n}\n</style>\nclass Foo\n@enduml');
+assert.match(media.failure, /IllegalArgumentException: null\/#1E1B4B/);
+console.log('ok unsupported types and crashes are recognizable');
 const large = await render(engine, '@startuml\nA -> B\n@enduml', { maximumDimension: 10 });
 assert.match(large.failure, /too large/);
 console.log('ok errors, includes, loops and limits');

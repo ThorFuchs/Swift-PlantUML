@@ -110,6 +110,9 @@ public final class PlantUMLEngine: @unchecked Sendable {
             if failure.localizedCaseInsensitiveContains("too large") {
                 throw PlantUMLError.parse(PlantUMLDiagnostic(message: Self.cleaned(failure)))
             }
+            if let diagnostic = PlantUMLSource.diagnose(engineFailure: failure, in: job.prepared) {
+                throw PlantUMLError.parse(diagnostic)
+            }
             throw PlantUMLError.engine(Self.cleaned(failure))
         }
         guard let raw = value["svg"] as? String, !raw.isEmpty else { throw PlantUMLError.engine("No SVG in the result") }
@@ -126,7 +129,12 @@ public final class PlantUMLEngine: @unchecked Sendable {
             if message.contains("Rejected graph") || message.localizedCaseInsensitiveContains("larger than") {
                 throw PlantUMLError.parse(PlantUMLDiagnostic(message: message))
             }
+            if let diagnostic = PlantUMLSource.diagnose(engineFailure: cause, in: job.prepared) {
+                throw PlantUMLError.parse(diagnostic)
+            }
             throw PlantUMLError.engine(message)
+        case .success(.unsupported(let directive)):
+            throw PlantUMLError.parse(PlantUMLSource.diagnose(unsupportedDirective: directive, in: job.prepared))
         case .success(.drawing(let width, let height)):
             guard width <= PlantUMLOptions.maximumDimension, height <= PlantUMLOptions.maximumDimension else {
                 throw PlantUMLError.parse(PlantUMLDiagnostic(message: "The diagram is larger than \(Int(PlantUMLOptions.maximumDimension)) points"))

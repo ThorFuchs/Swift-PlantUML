@@ -42,3 +42,21 @@ embedding it in a web page.
 Ditaa, LaTeX and math diagrams aren't part of PlantUML's MIT build. DOT
 diagrams belong to Swift-GraphViz. The standard library (C4, AWS and other
 icon sets) isn't bundled, so `!include <…>` is rejected.
+
+Chronology, files, board, Git, HCL, wire, flow, BPM, def and explain diagrams
+are newer than the bundled PlantUML release. They're rejected with
+``PlantUMLError/parse(_:)`` at their `@start…` line, and the message suggests
+a type to use instead. Network and packet diagrams need their own markers:
+`nwdiag {` or `packetdiag {` inside `@startuml` is rejected with a pointer to
+`@startnwdiag` or `@startpacketdiag`.
+
+## Constructs that crash the engine
+
+The bundled engine crashes on two constructs. The package reports them as
+``PlantUMLError/parse(_:)`` at the line that causes them:
+
+- A horizontal rule (`----`, `====`, `....` or a titled rule such as
+  `== Title ==`) in a `@startcreole` diagram. Rules in notes and legends work.
+- A colour set inside a `<style>` `@media` block (`@media dark` or
+  `@media (prefers-color-scheme: dark)`) without a light value for the same
+  element and property outside the block.

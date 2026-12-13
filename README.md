@@ -63,7 +63,17 @@ itself. Graphviz requests go to Swift-GraphViz. See
 Not supported: Ditaa, LaTeX and math diagrams (not in PlantUML's MIT build),
 the standard library (`!include <C4/…>`), and `@startdot` (use Swift-GraphViz).
 The bundled build also doesn't include chronology, files, board, Git, HCL,
-wire, flow and BPM diagrams; it draws "Diagram not supported" for them.
+wire, flow, BPM, def and explain diagrams. These are rejected with
+`PlantUMLError.parse` at their `@start…` line, with a suggestion of what to use
+instead, and so are network and packet diagrams written inside `@startuml`
+(use `@startnwdiag` and `@startpacketdiag`).
+
+Two constructs make the bundled engine crash, and are reported as parse errors
+at their line: horizontal rules (`----`, `== Title ==`) in `@startcreole`
+diagrams, and a colour set only inside a `<style>` `@media` block, without a
+light value for the same element and property. Engine bugs like these, and
+the workarounds the example catalogue uses, are listed in
+[Documentation/KNOWN-UPSTREAM-ISSUES.md](Documentation/KNOWN-UPSTREAM-ISSUES.md).
 
 ## License
 

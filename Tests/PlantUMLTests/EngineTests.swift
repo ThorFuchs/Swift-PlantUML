@@ -78,6 +78,68 @@ struct EngineTests {
         }
     }
 
+    @Test("Diagram types the bundled PlantUML can't draw are rejected at their @start line", arguments: [
+        "chronology", "files", "board", "git", "hcl", "wire", "flow", "bpm", "def", "explain", "ditaa",
+    ])
+    func unsupportedType(type: String) throws {
+        do {
+            _ = try engine.svg("' \(type)\n@start\(type)\nA\n@end\(type)")
+            Issue.record("expected a parse error")
+        } catch PlantUMLError.parse(let diagnostic) {
+            #expect(diagnostic.line == 2 && diagnostic.column == 1)
+            #expect(diagnostic.message.contains("bundled PlantUML"))
+        }
+    }
+
+    @Test("Network, packet and Ditaa diagrams inside @startuml are rejected with their own markers named", arguments: [
+        ("@startuml\nnwdiag {\n  network lan {\n    a;\n  }\n}\n@enduml", 2, "@startnwdiag"),
+        ("' a packet\n\n  packetdiag {\n  0-15: Port\n}", 3, "@startpacketdiag"),
+        ("@startuml\nditaa\n+--+\n@enduml", 2, "Ditaa"),
+    ])
+    func ownMarkers(source: String, line: Int, hint: String) throws {
+        do {
+            _ = try engine.svg(source)
+            Issue.record("expected a parse error")
+        } catch PlantUMLError.parse(let diagnostic) {
+            #expect(diagnostic.line == line)
+            #expect(diagnostic.message.contains(hint))
+        }
+    }
+
+    @Test("Unknown diagram types are named")
+    func unknownType() throws {
+        do {
+            _ = try engine.svg("@startsequence\nA -> B\n@endsequence")
+            Issue.record("expected a parse error")
+        } catch PlantUMLError.parse(let diagnostic) {
+            #expect(diagnostic.line == 1)
+            #expect(diagnostic.message.contains("@startsequence"))
+        }
+    }
+
+    @Test("Engine crashes on Creole rules and dark-only style colours point at the construct", arguments: [
+        ("@startcreole\nThe plan\n----\nThe result\n@endcreole", 3, 1, "Horizontal rules"),
+        ("@startcreole\n= Notes\n== Part two ==\ntext\n@endcreole", 3, 1, "Horizontal rules"),
+        ("@startuml\n<style>\nroot { FontColor #000000 }\n@media (prefers-color-scheme: dark) {\n  root {\n    FontColor #FFFFFF\n    LineColor #E2E8F0\n  }\n}\n</style>\nAlice -> Bob\n@enduml", 7, 5, "#E2E8F0"),
+        ("@startuml\n<style>\n@media dark {\n  class { BackgroundColor #1E1B4B }\n}\n</style>\nclass Foo\n@enduml", 4, 3, "outside the @media block"),
+    ])
+    func crashes(source: String, line: Int, column: Int, hint: String) throws {
+        do {
+            _ = try engine.svg(source)
+            Issue.record("expected a parse error")
+        } catch PlantUMLError.parse(let diagnostic) {
+            #expect(diagnostic.line == line && diagnostic.column == column)
+            #expect(diagnostic.message.contains(hint))
+        }
+    }
+
+    @Test("Rules in notes and dark colours with a light value still render")
+    func crashNeighbours() throws {
+        _ = try engine.svg("@startcreole\ntext\n  ----\ntext\n@endcreole")
+        _ = try engine.svg("@startuml\nAlice -> Bob\nnote right\n  above\n  ----\n  below\nend note\n@enduml")
+        _ = try engine.svg("@startuml\n<style>\nroot { FontColor #000000 }\n@media (prefers-color-scheme: dark) {\n  root { FontColor #FFFFFF }\n}\n</style>\nAlice -> Bob\n@enduml", options: PlantUMLOptions(dark: true))
+    }
+
     @Test("Links are removed and IDs are prefixed")
     func linksAndIDs() throws {
         let drawing = try engine.svg("class A [[https://example.com/a]]\nA --> B", options: PlantUMLOptions(idPrefix: "d1-"))
@@ -212,6 +274,15 @@ struct InspectionTests {
         let svg = ##"<svg width="300" height="80"><g><text fill="#000000">An error has occurred!</text><text fill="#000000">PlantUML ($version$) has crashed.</text><text fill="#000000">RootCause java.io.IOException: Error: Graphviz: Rejected graph: The drawing is larger than 16384 points</text></g></svg>"##
         #expect(try SVGInspection.inspect(svg).get() ==
             .crash(cause: "java.io.IOException: Error: Graphviz: Rejected graph: The drawing is larger than 16384 points"))
+    }
+
+    @Test("PlantUML's not-supported image is recognized, with its directive")
+    func unsupportedImage() throws {
+        let svg = ##"<svg width="400" height="200"><g><text fill="#000000">Diagram not supported by this release of PlantUML</text><text fill="#000000"> </text><text fill="#000000">Sorry, but the following directive </text><text fill="#000000">@startboard</text><text fill="#000000"> is not recognized.</text></g></svg>"##
+        #expect(try SVGInspection.inspect(svg).get() == .unsupported(directive: "@startboard"))
+        let prepared = PlantUMLSource.Prepared(text: "", addedLines: 0, source: "\n@startboard\nA\n@endboard")
+        let diagnostic = PlantUMLSource.diagnose(unsupportedDirective: "@startboard", in: prepared)
+        #expect(diagnostic.line == 2 && diagnostic.message.contains("@startwbs"))
     }
 
     @Test("Font families are rewritten to the bundled ones")

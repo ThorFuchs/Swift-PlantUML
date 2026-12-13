@@ -19,6 +19,16 @@
   layouts don't depend on the calling thread.
 - Syntax errors carry their line; caching, an `ArtworkStore`, batches and a
   SwiftUI view follow the engine package contract.
+- Diagram types the bundled PlantUML can't draw (chronology, files, board,
+  Git, HCL, wire, flow, BPM, def, explain, Ditaa) and `nwdiag {` or
+  `packetdiag {` inside `@startuml` are rejected with `PlantUMLError.parse` at
+  their line, naming what to use instead, rather than rendering PlantUML's
+  "Diagram not supported" page as a drawing or failing with an engine error.
+- Engine crashes on Creole horizontal rules (`----` in `@startcreole`) and on
+  colours set only inside a `<style>` `@media` block are reported as
+  `PlantUMLError.parse` at the offending line, with a fix.
+- `Documentation/KNOWN-UPSTREAM-ISSUES.md` lists PlantUML bugs that affect the
+  package and the workarounds the example catalogue uses.
 - An example catalogue in `Examples/Catalog`: 72 original examples covering
   24 diagram types in three tiers (simple, advanced, showcase), described by
   `catalog.json` and rendered by the Swift tests and the Node engine test.

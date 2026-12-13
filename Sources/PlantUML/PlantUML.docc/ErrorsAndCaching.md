@@ -8,14 +8,16 @@ Renders throw ``PlantUMLError``:
 
 - ``PlantUMLError/parse(_:)``: PlantUML reported a syntax error, or the source
   includes a file or URL, loads JSON or an image, names an unsupported diagram
-  type, contains two diagrams, or draws larger than
+  type, contains two diagrams, uses a construct that crashes the engine (see
+  <doc:SecurityAndLimits>), or draws larger than
   ``PlantUMLOptions/maximumDimension``.
 - ``PlantUMLError/tooLong``: the source exceeds ``PlantUMLRenderer/maximumSourceLength``.
 - ``PlantUMLError/invalidOptions(_:)``: an invalid ID prefix or PNG scale.
 - ``PlantUMLError/engine(_:)``: JavaScriptCore, Graphviz or VectorKit failed.
 
 PlantUML's syntax errors carry the line in ``PlantUMLDiagnostic/line``.
-Rejected includes, URLs and images also carry the column.
+Rejected includes, URLs, images, unsupported diagram types and constructs
+that crash the engine also carry the column.
 
 ```swift
 import PlantUML
