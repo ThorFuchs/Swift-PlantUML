@@ -67,7 +67,7 @@ public final class PlantUMLEngine: @unchecked Sendable {
 
     /// Renders a validated job.
     func render(_ job: PlantUMLRenderer.Job) throws -> PlantUMLSVG {
-        let value = try run(job)
+        let value = try Self.onLargeStack { try self.run(job) }
         if let failure = value["failure"] as? String {
             if failure.localizedCaseInsensitiveContains("too large") {
                 throw PlantUMLError.parse(PlantUMLDiagnostic(message: Self.cleaned(failure)))
@@ -145,6 +145,27 @@ public final class PlantUMLEngine: @unchecked Sendable {
         return value
     }
 
+    /// The stack size of the thread that runs the engine. PlantUML's layout code
+    /// recurses deeply on large diagrams, and the threads of Swift concurrency and
+    /// test runners have small stacks, so the result would otherwise depend on the
+    /// calling thread.
+    static let stackSize = 64 << 20
+
+    /// Runs `body` on a new thread with ``stackSize`` and waits for it.
+    static func onLargeStack<T>(_ body: @escaping @Sendable () throws -> T) throws -> T {
+        let box = ResultBox<T>()
+        let done = DispatchSemaphore(value: 0)
+        let thread = Thread {
+            box.result = Result { try body() }
+            done.signal()
+        }
+        thread.stackSize = stackSize
+        thread.name = "PlantUMLEngine"
+        thread.start()
+        done.wait()
+        return try box.result!.get()
+    }
+
     /// Call with `lock` held.
     private func loadedContext() throws -> JSContext {
         if let context { return context }
@@ -205,6 +226,11 @@ public final class PlantUMLEngine: @unchecked Sendable {
         let url = Bundle.module.resourceURL?.appending(path: path)
         return url.flatMap { FileManager.default.fileExists(atPath: $0.path) ? $0 : nil }
     }
+}
+
+/// Carries a result from the engine thread to the waiting caller; the semaphore orders the accesses.
+private final class ResultBox<T>: @unchecked Sendable {
+    var result: Result<T, any Error>?
 }
 
 /// A diagram drawn as SVG, with its size.
