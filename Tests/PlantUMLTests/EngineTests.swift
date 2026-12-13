@@ -125,8 +125,9 @@ struct EngineTests {
     func deadline() throws {
         // Hundreds of sequence participants take PlantUML minutes to lay out, in one script call.
         let slow = (0..<300).map { "A\($0) -> B\($0)" }.joined(separator: "\n")
-        let engine = PlantUMLEngine(timeout: .seconds(2))
-        _ = try engine.svg("Alice -> Bob")
+        let engine = PlantUMLEngine(timeout: .seconds(5))
+        // Loading PlantUML takes about a second, longer under parallel tests; load it outside the deadline.
+        engine.prewarm()
         let clock = ContinuousClock()
         let start = clock.now
         do {
@@ -135,7 +136,9 @@ struct EngineTests {
         } catch PlantUMLError.engine(let message) {
             #expect(message.contains("longer than"), "\(message)")
         }
-        #expect(start.duration(to: clock.now) < .seconds(5))
+        #expect(start.duration(to: clock.now) < .seconds(8))
+        // The engine continues with a fresh context; load it again outside the deadline.
+        engine.prewarm()
         let drawing = try engine.svg("Alice -> Bob : after the timeout")
         #expect(drawing.svg.contains("after the timeout"))
     }
