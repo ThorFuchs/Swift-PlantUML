@@ -107,17 +107,15 @@ struct EngineTests {
         #expect(throws: PlantUMLError.self) { try engine.svg("!function $f($x)\n!return $f($x + 1)\n!endfunction\nA -> B : $f(1)") }
     }
 
-    @Test("Oversized drawings are rejected, including graphs Graphviz refuses")
+    @Test("Oversized drawings are rejected")
     func tooLarge() {
-        let sequence = "@startuml\n" + (0..<300).map { "A\($0) -> B\($0)" }.joined(separator: "\n") + "\n@enduml"
-        #expect(throws: PlantUMLError.self) { try engine.svg(sequence) }
-        let graph = (0..<250).map { "A\($0) -> B\($0)" }.joined(separator: "\n")
+        // Two participants and a thousand messages: fast, but far taller than the limit.
+        let tall = (0..<1_000).map { "Alice -> Bob : message \($0)" }.joined(separator: "\n")
         do {
-            _ = try engine.svg(graph)
+            _ = try engine.svg(tall)
             Issue.record("expected a parse error")
         } catch PlantUMLError.parse(let diagnostic) {
-            // PlantUML's own size check or Graphviz's, whichever is reached first.
-            #expect(diagnostic.message.contains("too large") || diagnostic.message.contains("larger than"), "\(diagnostic)")
+            #expect(diagnostic.message.contains("too large"), "\(diagnostic)")
         } catch {
             Issue.record("unexpected \(error)")
         }
@@ -204,6 +202,13 @@ struct InspectionTests {
     func accepted() throws {
         let svg = ##"<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10"><g><rect fill="url(#g)"/><image href="data:image/png;base64,iVBORw0KGgo="/><text fill="#000000">Hi</text></g></svg>"##
         #expect(try SVGInspection.inspect(svg).get() == .drawing(width: 20, height: 10))
+    }
+
+    @Test("PlantUML's crash image is recognized, with its root cause")
+    func crashImage() throws {
+        let svg = ##"<svg width="300" height="80"><g><text fill="#000000">An error has occurred!</text><text fill="#000000">PlantUML ($version$) has crashed.</text><text fill="#000000">RootCause java.io.IOException: Error: Graphviz: Rejected graph: The drawing is larger than 16384 points</text></g></svg>"##
+        #expect(try SVGInspection.inspect(svg).get() ==
+            .crash(cause: "java.io.IOException: Error: Graphviz: Rejected graph: The drawing is larger than 16384 points"))
     }
 
     @Test("Font families are rewritten to the bundled ones")
