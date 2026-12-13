@@ -30,7 +30,12 @@ embedding it in a web page.
   runaway recursion.
 - Drawings larger than ``PlantUMLOptions/maximumDimension`` points are rejected.
 - Graphviz layouts are bounded by Swift-GraphViz's node, edge and size limits.
-- JavaScriptCore has no execution deadline; these limits bound a render.
+- Each render has a deadline, ``PlantUMLEngine/timeout`` (10 seconds by
+  default). JavaScriptCore can't stop a running script, so a render that
+  misses it is abandoned: the caller gets ``PlantUMLError/engine(_:)`` at once,
+  the engine continues with a fresh JavaScript context, and the abandoned
+  render finishes in the background and is discarded. Sequence diagrams with
+  hundreds of participants are the usual cause.
 
 ## Unsupported diagram types
 

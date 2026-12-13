@@ -123,6 +123,25 @@ struct EngineTests {
         }
     }
 
+    @Test("A render that misses its deadline fails at once, and the engine keeps working")
+    func deadline() throws {
+        // Hundreds of sequence participants take PlantUML minutes to lay out, in one script call.
+        let slow = (0..<300).map { "A\($0) -> B\($0)" }.joined(separator: "\n")
+        let engine = PlantUMLEngine(timeout: .seconds(2))
+        _ = try engine.svg("Alice -> Bob")
+        let clock = ContinuousClock()
+        let start = clock.now
+        do {
+            _ = try engine.svg(slow)
+            Issue.record("expected a timeout")
+        } catch PlantUMLError.engine(let message) {
+            #expect(message.contains("longer than"), "\(message)")
+        }
+        #expect(start.duration(to: clock.now) < .seconds(5))
+        let drawing = try engine.svg("Alice -> Bob : after the timeout")
+        #expect(drawing.svg.contains("after the timeout"))
+    }
+
     @Test("The date is fixed and the environment is empty")
     func fixedClock() throws {
         let drawing = try engine.svg(#"Alice -> Bob : %date("yyyy") [%getenv("HOME")]"#)

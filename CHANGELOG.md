@@ -12,5 +12,8 @@
 - Includes, URLs, JSON loading and images are rejected with their position;
   links are removed and the SVG is checked to contain only drawing elements.
 - Output is deterministic: fixed clock, seeded randomness, prefixed IDs.
+- Each render has a deadline (`PlantUMLEngine.timeout`, 10 seconds by
+  default); the engine runs on its own thread with a large stack, so deep
+  layouts don't depend on the calling thread.
 - Syntax errors carry their line; caching, an `ArtworkStore`, batches and a
   SwiftUI view follow the engine package contract.

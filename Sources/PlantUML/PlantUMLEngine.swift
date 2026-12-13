@@ -17,16 +17,48 @@ import JavaScriptCore
 /// print(drawing.size, drawing.svg)
 /// ```
 ///
-/// JavaScriptCore has no execution deadline. PlantUML stops runaway
-/// preprocessor loops and recursion itself, and ``PlantUMLRenderer/maximumSourceLength``
-/// bounds the rest; see <doc:SecurityAndLimits>.
+/// Each render has a deadline, ``timeout``. JavaScriptCore can't stop a
+/// running script, so a render that misses it is abandoned: the caller gets
+/// ``PlantUMLError/engine(_:)`` at once, the engine continues with a fresh
+/// JavaScript context, and the abandoned render finishes in the background
+/// and is discarded. PlantUML also stops runaway preprocessor loops and
+/// recursion itself; see <doc:SecurityAndLimits>.
 public final class PlantUMLEngine: @unchecked Sendable {
     /// The engine used by ``PlantUMLRenderer/shared`` and by default renderers.
     public static let shared = PlantUMLEngine()
 
-    private let lock = NSLock()
-    /// Guarded by `lock`.
-    private var context: JSContext?
+    /// The default ``timeout``.
+    public static let defaultTimeout: Duration = .seconds(10)
+
+    /// How long one render may take, including the wait for earlier renders on this engine.
+    public let timeout: Duration
+
+    /// One JavaScript context and the lock that serializes its use. A render that
+    /// misses its deadline leaves its slot behind, still locked, and the engine
+    /// starts a new one.
+    private final class Slot: @unchecked Sendable {
+        let lock = NSLock()
+        /// Guarded by `lock`.
+        var context: JSContext?
+    }
+
+    private let slotLock = NSLock()
+    /// Guarded by `slotLock`.
+    private var slot = Slot()
+
+    /// The current slot.
+    private var currentSlot: Slot {
+        slotLock.lock()
+        defer { slotLock.unlock() }
+        return slot
+    }
+
+    /// Replaces `stale` with a new slot, unless that already happened.
+    private func abandon(_ stale: Slot) {
+        slotLock.lock()
+        defer { slotLock.unlock() }
+        if slot === stale { slot = Slot() }
+    }
 
     /// The scripts evaluated in order when the context is created.
     static let scripts = ["prelude.js", "plantuml/plantuml.js", "host.js"]
@@ -36,7 +68,10 @@ public final class PlantUMLEngine: @unchecked Sendable {
     static let maximumSteps = 1_000_000
 
     /// Creates an engine with its own JavaScript context, created on first use.
-    public init() {}
+    /// - Parameter timeout: How long one render may take; ``defaultTimeout`` by default.
+    public init(timeout: Duration = PlantUMLEngine.defaultTimeout) {
+        self.timeout = timeout
+    }
 
     /// Renders a diagram as SVG.
     ///
@@ -53,21 +88,24 @@ public final class PlantUMLEngine: @unchecked Sendable {
 
     /// Loads PlantUML ahead of the first diagram. Failures are reported by the next render.
     func prewarm() {
-        lock.lock()
-        defer { lock.unlock() }
-        _ = try? loadedContext()
-    }
-
-    /// Releases the JavaScript context; the next render creates a new one.
-    func unload() {
-        lock.lock()
-        defer { lock.unlock() }
-        context = nil
+        let slot = currentSlot
+        _ = try? Self.onLargeStack(timeout: .seconds(60)) {
+            slot.lock.lock()
+            defer { slot.lock.unlock() }
+            _ = try Self.loadedContext(in: slot)
+        }
     }
 
     /// Renders a validated job.
     func render(_ job: PlantUMLRenderer.Job) throws -> PlantUMLSVG {
-        let value = try Self.onLargeStack { try self.run(job) }
+        let slot = currentSlot
+        let value: [String: Any]
+        do {
+            value = try Self.onLargeStack(timeout: timeout) { try Self.run(job, in: slot) }
+        } catch is TimedOut {
+            abandon(slot)
+            throw PlantUMLError.engine("The render took longer than \(timeout)")
+        }
         if let failure = value["failure"] as? String {
             if failure.localizedCaseInsensitiveContains("too large") {
                 throw PlantUMLError.parse(PlantUMLDiagnostic(message: Self.cleaned(failure)))
@@ -97,13 +135,13 @@ public final class PlantUMLEngine: @unchecked Sendable {
         }
     }
 
-    /// Runs the engine and returns its result object.
-    private func run(_ job: PlantUMLRenderer.Job) throws -> [String: Any] {
-        lock.lock()
-        defer { lock.unlock() }
-        let context = try loadedContext()
+    /// Runs the engine in `slot` and returns its result object.
+    private static func run(_ job: PlantUMLRenderer.Job, in slot: Slot) throws -> [String: Any] {
+        slot.lock.lock()
+        defer { slot.lock.unlock() }
+        let context = try loadedContext(in: slot)
         guard let function = context.objectForKeyedSubscript("plantumlRender"), !function.isUndefined else {
-            self.context = nil
+            slot.context = nil
             throw PlantUMLError.engine("plantumlRender is missing")
         }
         let options: [String: Any] = [
@@ -124,18 +162,18 @@ public final class PlantUMLEngine: @unchecked Sendable {
         while state.objectForKeyedSubscript("done")?.toBool() != true {
             steps += 1
             guard steps <= Self.maximumSteps else {
-                self.context = nil
+                slot.context = nil
                 throw PlantUMLError.engine("The render didn't complete")
             }
             let ran = context.evaluateScript("__runTimer()")?.toBool() ?? false
             if let exception = context.exception {
                 context.exception = nil
-                self.context = nil
+                slot.context = nil
                 throw PlantUMLError.engine(exception.toString() ?? "JavaScript exception")
             }
             idle = ran ? 0 : idle + 1
             if idle > 8 {
-                self.context = nil
+                slot.context = nil
                 throw PlantUMLError.engine("The render stopped without a result")
             }
         }
@@ -151,24 +189,32 @@ public final class PlantUMLEngine: @unchecked Sendable {
     /// calling thread.
     static let stackSize = 64 << 20
 
-    /// Runs `body` on a new thread with ``stackSize`` and waits for it.
-    static func onLargeStack<T>(_ body: @escaping @Sendable () throws -> T) throws -> T {
+    /// Thrown by ``onLargeStack(timeout:_:)`` when `body` misses the deadline.
+    struct TimedOut: Error {}
+
+    /// Runs `body` on a new thread with ``stackSize`` and waits for it, at most `timeout`.
+    ///
+    /// When the deadline passes, the thread keeps running until `body` returns,
+    /// and its result is discarded.
+    static func onLargeStack<T>(timeout: Duration, _ body: @escaping @Sendable () throws -> T) throws -> T {
         let box = ResultBox<T>()
         let done = DispatchSemaphore(value: 0)
         let thread = Thread {
-            box.result = Result { try body() }
+            let result = Result { try body() }
+            box.set(result)
             done.signal()
         }
         thread.stackSize = stackSize
         thread.name = "PlantUMLEngine"
         thread.start()
-        done.wait()
-        return try box.result!.get()
+        let seconds = Double(timeout.components.seconds) + Double(timeout.components.attoseconds) / 1e18
+        guard done.wait(timeout: .now() + seconds) == .success, let result = box.get() else { throw TimedOut() }
+        return try result.get()
     }
 
-    /// Call with `lock` held.
-    private func loadedContext() throws -> JSContext {
-        if let context { return context }
+    /// Call with `slot.lock` held.
+    private static func loadedContext(in slot: Slot) throws -> JSContext {
+        if let context = slot.context { return context }
         let created: JSContext? = JSContext()
         guard let context = created else { throw PlantUMLError.engine("Unable to create a JavaScript context") }
         let measure: @convention(block) (String, String) -> [Double] = { font, text in
@@ -192,7 +238,7 @@ public final class PlantUMLEngine: @unchecked Sendable {
                 throw PlantUMLError.engine("Loading \(path): \(reason)")
             }
         }
-        self.context = context
+        slot.context = context
         return context
     }
 
@@ -228,9 +274,22 @@ public final class PlantUMLEngine: @unchecked Sendable {
     }
 }
 
-/// Carries a result from the engine thread to the waiting caller; the semaphore orders the accesses.
+/// Carries a result from the engine thread to the waiting caller.
 private final class ResultBox<T>: @unchecked Sendable {
-    var result: Result<T, any Error>?
+    private let lock = NSLock()
+    private var result: Result<T, any Error>?
+
+    func set(_ value: Result<T, any Error>) {
+        lock.lock()
+        result = value
+        lock.unlock()
+    }
+
+    func get() -> Result<T, any Error>? {
+        lock.lock()
+        defer { lock.unlock() }
+        return result
+    }
 }
 
 /// A diagram drawn as SVG, with its size.
