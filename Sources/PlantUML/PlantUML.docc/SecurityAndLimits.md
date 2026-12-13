@@ -60,3 +60,7 @@ The bundled engine crashes on two constructs. The package reports them as
 - A colour set inside a `<style>` `@media` block (`@media dark` or
   `@media (prefers-color-scheme: dark)`) without a light value for the same
   element and property outside the block.
+
+After a crash the engine starts the next render in a fresh JavaScript
+context: the `@media` crash leaves PlantUML's state changed, and later
+diagrams would be laid out differently.

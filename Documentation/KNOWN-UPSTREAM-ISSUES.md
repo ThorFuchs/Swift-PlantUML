@@ -10,7 +10,7 @@ Engine: PlantUML 1.2026.10, JavaScript build (`@plantuml/core` 1.2026.10 from np
 | # | Issue | Package behaviour or workaround |
 |---|---|---|
 | 1 | [JavaScript build crashes on a horizontal rule in @startcreole (UnsupportedOperationException: UHorizontalLine)](#1-creole-rule-crash) | Swift-PlantUML reports the crash as `PlantUMLError.parse` at the rule's line and suggests a heading or a blank line. |
-| 2 | [`<style>` colour set only inside `@media` crashes with IllegalArgumentException: null/#…](#2-media-only-colour-crash) | Swift-PlantUML reports the crash as `PlantUMLError.parse` at the `@media` line that sets the colour and asks for a light value. |
+| 2 | [`<style>` colour set only inside `@media` crashes with IllegalArgumentException: null/#…](#2-media-only-colour-crash) | Swift-PlantUML reports the crash as `PlantUMLError.parse` at the `@media` line that sets the colour and asks for a light value, and starts the next render in a fresh JavaScript context. |
 | 3 | [Dark mode: class generic parameter box stays white, with white text](#3-dark-class-generic) | Setting the class background in `<style>` (`classDiagram { class { BackgroundColor … } }`, with a dark value in `@media`) also colours the generic box. |
 | 4 | [Dark mode: Gantt completion bars and task outline keep their light colours](#4-dark-gantt-completion) | Style the bars explicitly: `ganttDiagram { task { BackgroundColor …; LineColor … } undone { BackgroundColor … } }`. |
 | 5 | [Regex diagram: named groups keep a light background in dark mode, and their label is drawn outside the image](#5-dark-regex-groups) | None in the package. |
@@ -52,8 +52,8 @@ Alice -> Bob : hi
 ```
 
 - Expected: The diagram renders; in light mode the default colour is used, in dark mode `#FFFFFF`.
-- Actual: The render fails with `java.lang.IllegalArgumentException: null/#FFFFFF (328)` in light and in dark mode. Both `@media dark` and `@media (prefers-color-scheme: dark)` are affected. It renders once the same property is also set for the same element outside the `@media` block (`sequenceDiagram { FontColor #000000 }`).
-- Workaround: Swift-PlantUML reports the crash as `PlantUMLError.parse` at the `@media` line that sets the colour and asks for a light value. Every catalogue showcase sets each property outside the `@media` block too.
+- Actual: The render fails with `java.lang.IllegalArgumentException: null/#FFFFFF (328)` in light and in dark mode. Both `@media dark` and `@media (prefers-color-scheme: dark)` are affected. It renders once the same property is also set for the same element outside the `@media` block (`sequenceDiagram { FontColor #000000 }`). The crash also leaves state behind: in the same engine instance, a later sequence diagram with ten messages is laid out 227 instead of 145 pixels wide, and large diagrams render about 2.5 times slower.
+- Workaround: Swift-PlantUML reports the crash as `PlantUMLError.parse` at the `@media` line that sets the colour and asks for a light value, and starts the next render in a fresh JavaScript context. Every catalogue showcase sets each property outside the `@media` block too.
 
 <a id="3-dark-class-generic"></a>
 ## 3. Dark mode: class generic parameter box stays white, with white text

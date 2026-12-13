@@ -133,6 +133,17 @@ struct EngineTests {
         }
     }
 
+    @Test("A crash doesn't change later renders")
+    func freshAfterCrash() throws {
+        let engine = PlantUMLEngine()
+        let sequence = (0..<10).map { "Alice -> Bob : message \($0)" }.joined(separator: "\n")
+        let before = try engine.svg(sequence)
+        #expect(throws: PlantUMLError.self) {
+            try engine.svg("@startuml\n<style>\n@media dark {\n  class { BackgroundColor #1E1B4B }\n}\n</style>\nclass Foo\n@enduml")
+        }
+        #expect(try engine.svg(sequence) == before)
+    }
+
     @Test("Rules in notes and dark colours with a light value still render")
     func crashNeighbours() throws {
         _ = try engine.svg("@startcreole\ntext\n  ----\ntext\n@endcreole")

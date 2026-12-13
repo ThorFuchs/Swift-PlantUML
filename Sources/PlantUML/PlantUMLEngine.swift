@@ -188,6 +188,13 @@ public final class PlantUMLEngine: @unchecked Sendable {
         guard let value = state.objectForKeyedSubscript("result")?.toDictionary() as? [String: Any] else {
             throw PlantUMLError.engine("The render returned no result")
         }
+        // A Java exception can leave PlantUML's state half-changed (a crash in a
+        // <style> block changes how later diagrams are laid out), so the next
+        // render starts from a fresh context. "Too large" is a clean check.
+        if let failure = value["failure"] as? String, failure.contains("Exception"),
+           !failure.localizedCaseInsensitiveContains("too large") {
+            slot.context = nil
+        }
         return value
     }
 

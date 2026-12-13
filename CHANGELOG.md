@@ -26,7 +26,9 @@
   "Diagram not supported" page as a drawing or failing with an engine error.
 - Engine crashes on Creole horizontal rules (`----` in `@startcreole`) and on
   colours set only inside a `<style>` `@media` block are reported as
-  `PlantUMLError.parse` at the offending line, with a fix.
+  `PlantUMLError.parse` at the offending line, with a fix. After an engine
+  crash the next render starts in a fresh JavaScript context, because the
+  crash can leave PlantUML's layout state changed.
 - `Documentation/KNOWN-UPSTREAM-ISSUES.md` lists PlantUML bugs that affect the
   package and the workarounds the example catalogue uses.
 - An example catalogue in `Examples/Catalog`: 72 original examples covering
