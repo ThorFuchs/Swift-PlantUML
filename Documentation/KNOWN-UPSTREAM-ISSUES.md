@@ -10,7 +10,7 @@ Engine: PlantUML 1.2026.10, JavaScript build (`@plantuml/core` 1.2026.10 from np
 | # | Issue | Package behaviour or workaround |
 |---|---|---|
 | 1 | [JavaScript build crashes on a horizontal rule in @startcreole (UnsupportedOperationException: UHorizontalLine)](#1-creole-rule-crash) | Swift-PlantUML reports the crash as `PlantUMLError.parse` at the rule's line and suggests a heading or a blank line. |
-| 2 | [`<style>` colour set only inside `@media` crashes with IllegalArgumentException: null/#…](#2-media-only-colour-crash) | Swift-PlantUML reports the crash as `PlantUMLError.parse` at the `@media` line that sets the colour and asks for a light value, and starts the next render in a fresh JavaScript context. |
+| 2 | [`<style>` colour set only inside `@media` crashes with IllegalArgumentException: null/#…](#2-media-only-colour-crash) | Swift-PlantUML reports the crash as `PlantUMLError.parse` at the `@media` line that sets the colour and asks for a light value. |
 | 3 | [Dark mode: class generic parameter box stays white, with white text](#3-dark-class-generic) | Setting the class background in `<style>` (`classDiagram { class { BackgroundColor … } }`, with a dark value in `@media`) also colours the generic box. |
 | 4 | [Dark mode: Gantt completion bars and task outline keep their light colours](#4-dark-gantt-completion) | Style the bars explicitly: `ganttDiagram { task { BackgroundColor …; LineColor … } undone { BackgroundColor … } }`. |
 | 5 | [Regex diagram: named groups keep a light background in dark mode, and their label is drawn outside the image](#5-dark-regex-groups) | None in the package. |
@@ -21,6 +21,7 @@ Engine: PlantUML 1.2026.10, JavaScript build (`@plantuml/core` 1.2026.10 from np
 | 10 | [Regex and Salt diagrams ignore diagram-scoped `<style>` rules (Salt ignores `<style>` entirely)](#10-regex-salt-style) | The catalogue's regex and Salt examples keep the default colours and style only their titles with Creole markup. |
 | 11 | [EBNF: a rule named `title` becomes the diagram title](#11-ebnf-title-rule) | The catalogue's EBNF examples don't name a rule `title`. |
 | 12 | [Style selectors: deployment, IE and Chen diagrams use unexpected diagram names](#12-style-selectors) | The catalogue uses `componentDiagram` for deployment, `classDiagram` for IE and `chenEerDiagram` with `chenEntity`, `chenRelationship` and `chenAttribute` for Chen. |
+| 13 | [The diagram type that read the previous diagram is tried first, so an ambiguous source changes type](#13-factory-memory) | Swift-PlantUML renders a three-line sequence diagram between renders, which clears that memory, so every render reads its source like a fresh engine. |
 
 <a id="1-creole-rule-crash"></a>
 ## 1. JavaScript build crashes on a horizontal rule in @startcreole (UnsupportedOperationException: UHorizontalLine)
@@ -52,8 +53,8 @@ Alice -> Bob : hi
 ```
 
 - Expected: The diagram renders; in light mode the default colour is used, in dark mode `#FFFFFF`.
-- Actual: The render fails with `java.lang.IllegalArgumentException: null/#FFFFFF (328)` in light and in dark mode. Both `@media dark` and `@media (prefers-color-scheme: dark)` are affected. It renders once the same property is also set for the same element outside the `@media` block (`sequenceDiagram { FontColor #000000 }`). The crash also leaves state behind: in the same engine instance, a later sequence diagram with ten messages is laid out 227 instead of 145 pixels wide, and large diagrams render about 2.5 times slower.
-- Workaround: Swift-PlantUML reports the crash as `PlantUMLError.parse` at the `@media` line that sets the colour and asks for a light value, and starts the next render in a fresh JavaScript context. Every catalogue showcase sets each property outside the `@media` block too.
+- Actual: The render fails with `java.lang.IllegalArgumentException: null/#FFFFFF (328)` in light and in dark mode. Both `@media dark` and `@media (prefers-color-scheme: dark)` are affected. It renders once the same property is also set for the same element outside the `@media` block (`sequenceDiagram { FontColor #000000 }`). A later diagram in the same engine instance can change type after the crash, but that is issue 13, not damage from the crash: the class diagram was read before the crash.
+- Workaround: Swift-PlantUML reports the crash as `PlantUMLError.parse` at the `@media` line that sets the colour and asks for a light value, and starts the next render in a fresh JavaScript context, as after any engine error. Every catalogue showcase sets each property outside the `@media` block too.
 
 <a id="3-dark-class-generic"></a>
 ## 3. Dark mode: class generic parameter box stays white, with white text
@@ -237,3 +238,34 @@ entity Person {
 - Expected: Either selector applies, or the documentation lists the diagram names `<style>` uses.
 - Actual: Neither applies and nothing is reported. Deployment diagrams take `componentDiagram { … }`, Information Engineering entity diagrams take `classDiagram { … }`, and Chen diagrams take `chenEerDiagram { chenEntity { … } }`; `entity { … }` inside `chenEerDiagram` doesn't apply either.
 - Workaround: The catalogue uses `componentDiagram` for deployment, `classDiagram` for IE and `chenEerDiagram` with `chenEntity`, `chenRelationship` and `chenAttribute` for Chen.
+
+<a id="13-factory-memory"></a>
+## 13. The diagram type that read the previous diagram is tried first, so an ambiguous source changes type
+
+```plantuml
+@startuml
+class Renderer
+interface Store
+Renderer o-- Store
+@enduml
+```
+
+followed, in the same engine instance, by
+
+```plantuml
+@startuml
+Alice -> Bob : message 0
+Alice -> Bob : message 1
+Alice -> Bob : message 2
+Alice -> Bob : message 3
+Alice -> Bob : message 4
+Alice -> Bob : message 5
+Alice -> Bob : message 6
+Alice -> Bob : message 7
+@enduml
+```
+
+- Expected: The second diagram is a sequence diagram, as it is in a fresh engine instance; the output of a source doesn't depend on what was rendered before.
+- Actual: After any class, component, use case or state diagram (with Graphviz or Smetana), the second source becomes a description diagram with two classes and eight links, laid out by Graphviz. `PSystemBuilder` keeps the factory that read the last diagram and tries it first; in the minified build it clears that memory only when the source has fewer than ten lines, so the second source needs ten lines including `@startuml` and `@enduml`. With 1,000 messages, the sequence diagram that PlantUML would reject as too large instead goes to Graphviz, which rejects a drawing larger than its limit.
+- Workaround: Swift-PlantUML renders `@startuml / A -> B / @enduml` between renders. It is under ten lines, so PlantUML forgets the factory, and the sequence factory that reads it is the first in the list, so the next render reads its source like a fresh engine.
+

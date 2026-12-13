@@ -56,29 +56,59 @@
     return out;
   }
 
+  // PlantUML remembers the diagram factory that read the last diagram and tries it first for the next
+  // diagram of ten lines or more, so an ambiguous source such as `Alice -> Bob` repeated becomes a
+  // description diagram after a class diagram, instead of a sequence diagram. Diagrams under ten lines
+  // clear that memory, so after every render a short sequence diagram, which the first factory reads,
+  // puts it back to the state of a fresh engine before the next render starts.
+  const RESET = ['@startuml', 'A -> B', '@enduml'];
+  let dirty = false;
+
   // Starts a render and returns its state; the host runs timers until `done` is set.
+  // Each render has its own state and callbacks, so a late callback can't settle another render.
   g.plantumlRender = (source, options) => {
     const state = { done: false, result: null };
-    g.__reseed();
     g.__clearTimers();
-    g.__messages.length = 0;
     const lines = String(source).split(/\r\n|\r|\n/);
     const settle = (result) => {
       if (state.done) return;
       state.done = true;
       state.result = Object.assign(result, { messages: g.__messages.slice() });
     };
+    const start = () => {
+      g.__reseed();
+      g.__messages.length = 0;
+      dirty = true;
+      try {
+        g.__plantuml.renderToString(
+          lines,
+          (svg) => {
+            try { settle({ svg: finish(String(svg), String(options.idPrefix)) }); } catch (e) { settle({ failure: String(e) }); }
+          },
+          (message) => settle({ failure: String(message) }),
+          { dark: options.dark === true, maxSvgSize: Number(options.maximumDimension) || 16384 },
+        );
+      } catch (e) {
+        settle({ failure: String(e) });
+      }
+    };
+    if (!dirty) {
+      start();
+      return state;
+    }
+    let started = false;
+    // Starts the render from a timer, outside the reset render's own call stack.
+    const next = () => {
+      if (started) return;
+      started = true;
+      dirty = false;
+      g.setTimeout(start, 0);
+    };
+    g.__reseed();
     try {
-      g.__plantuml.renderToString(
-        lines,
-        (svg) => {
-          try { settle({ svg: finish(String(svg), String(options.idPrefix)) }); } catch (e) { settle({ failure: String(e) }); }
-        },
-        (message) => settle({ failure: String(message) }),
-        { dark: options.dark === true, maxSvgSize: Number(options.maximumDimension) || 16384 },
-      );
+      g.__plantuml.renderToString(RESET, next, next, { dark: false, maxSvgSize: 0 });
     } catch (e) {
-      settle({ failure: String(e) });
+      next();
     }
     return state;
   };

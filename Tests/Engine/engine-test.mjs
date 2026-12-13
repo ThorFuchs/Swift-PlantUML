@@ -90,6 +90,19 @@ for (const name of Object.keys(samples).reverse()) {
 }
 console.log('ok deterministic across engines and order');
 
+// PlantUML tries the factory that read the previous diagram first for sources of ten lines or more;
+// host.js resets that between renders, so an ambiguous sequence stays a sequence after a class diagram.
+const messages = (count) => Array.from({ length: count }, (_, i) => `Alice -> Bob : message ${i}`).join('\n');
+const reference = (await render(createEngine(), messages(10))).svg;
+assert.match(reference, /class="participant-lifeline"/);
+for (const before of [samples.class, '@startuml\n<style>\n@media dark {\n  class { BackgroundColor #1E1B4B }\n}\n</style>\nclass Foo\n@enduml']) {
+  const reused = createEngine();
+  await render(reused, before);
+  assert.equal((await render(reused, messages(10))).svg, reference, 'a sequence changed after a class diagram');
+  assert.match((await render(reused, messages(1000))).failure, /too large/, 'a tall sequence went to the graph layout');
+}
+console.log('ok later renders read diagrams like a fresh engine');
+
 // Errors come back as PlantUML's error image, naming the line.
 const syntax = await render(engine, '@startuml\nAlice -> Bob\nthis is not ->-> plantuml\n@enduml');
 assert.match(syntax.svg, /\[From [^<]*\(line 3\)/);
