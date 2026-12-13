@@ -173,7 +173,7 @@ struct InspectionTests {
 
     @Test("Drawings and embedded PNG are accepted")
     func accepted() throws {
-        let svg = #"<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10"><g><rect fill="url(#g)"/><image href="data:image/png;base64,iVBORw0KGgo="/><text fill="#000000">Hi</text></g></svg>"#
+        let svg = ##"<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10"><g><rect fill="url(#g)"/><image href="data:image/png;base64,iVBORw0KGgo="/><text fill="#000000">Hi</text></g></svg>"##
         #expect(try SVGInspection.inspect(svg).get() == .drawing(width: 20, height: 10))
     }
 
