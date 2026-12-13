@@ -228,9 +228,10 @@ struct EngineTests {
         // PlantUML tries the factory that read the previous diagram first for sources of ten lines or more,
         // which made these messages a description diagram after a class diagram, laid out by Graphviz.
         let sequence = Self.messages(10)
-        let reference = try PlantUMLEngine().svg(sequence)
+        // The test checks output, not speed: debug builds under parallel tests take seconds per render.
+        let reference = try PlantUMLEngine(timeout: .seconds(120)).svg(sequence)
         #expect(reference.svg.contains("participant-lifeline"))
-        let engine = PlantUMLEngine()
+        let engine = PlantUMLEngine(timeout: .seconds(120))
         _ = try engine.svg(Samples.classDiagram.source)
         #expect(try engine.svg(sequence) == reference)
         #expect(throws: PlantUMLError.self) { try engine.svg(Self.mediaCrash) }
@@ -248,8 +249,8 @@ struct EngineTests {
     @Test("Concurrent renders on one engine each get their own result")
     func concurrentRenders() throws {
         let sequence = Self.messages(10)
-        let expectedSequence = try PlantUMLEngine().svg(sequence)
-        let expectedClass = try PlantUMLEngine().svg(Samples.classDiagram.source)
+        let expectedSequence = try PlantUMLEngine(timeout: .seconds(120)).svg(sequence)
+        let expectedClass = try PlantUMLEngine(timeout: .seconds(120)).svg(Samples.classDiagram.source)
         enum Expected { case drawing(PlantUMLSVG), parse(String) }
         let cases: [(String, Expected)] = [
             (sequence, .drawing(expectedSequence)),
