@@ -1,8 +1,8 @@
 # Swift-PlantUML architecture plan
 
-Status: plan, 12 December 2026. The spikes assumed the recommended runtime
-(D1), font (D2), no stdlib (D3) and the exclusions (D4); the owner's final
-confirmation is pending. Spikes S1–S5 passed; see
+Status: being implemented. On 12 December 2026 the owner confirmed the
+recommended runtime (D1), font (D2), no stdlib (D3), the exclusions (D4) and
+bundling emoji (D6). Spikes S1–S5 passed; see
 [SPIKE-RESULTS.md](SPIKE-RESULTS.md). D5 is no longer needed, and the sections
 below are updated where the spikes changed the plan.
 
