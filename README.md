@@ -29,6 +29,13 @@ let png = try artwork.png(scale: 2) // PNG at 2x
 let svg = try PlantUMLEngine.shared.svg("A -> B").svg // any thread
 ```
 
+## Examples
+
+[Examples/Catalog](Examples/Catalog) holds the official example catalogue:
+24 diagram types, from sequence and class diagrams to charts, Chen ER, EBNF and
+packet diagrams, each with a simple, an advanced and a showcase example. Every
+example is rendered by the tests, in light and dark mode.
+
 ## Installation
 
 ```swift
@@ -55,6 +62,8 @@ itself. Graphviz requests go to Swift-GraphViz. See
 
 Not supported: Ditaa, LaTeX and math diagrams (not in PlantUML's MIT build),
 the standard library (`!include <C4/…>`), and `@startdot` (use Swift-GraphViz).
+The bundled build also doesn't include chronology, files, board, Git, HCL,
+wire, flow and BPM diagrams; it draws "Diagram not supported" for them.
 
 ## License
 

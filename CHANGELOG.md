@@ -19,3 +19,6 @@
   layouts don't depend on the calling thread.
 - Syntax errors carry their line; caching, an `ArtworkStore`, batches and a
   SwiftUI view follow the engine package contract.
+- An example catalogue in `Examples/Catalog`: 72 original examples covering
+  24 diagram types in three tiers (simple, advanced, showcase), described by
+  `catalog.json` and rendered by the Swift tests and the Node engine test.
