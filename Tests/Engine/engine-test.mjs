@@ -67,6 +67,7 @@ for (const [name, source] of Object.entries(samples)) {
   assert.ok(!svg.includes('<a ') && !svg.includes('</a>'), `${name}: a link remains`);
   assert.ok(!svg.includes('plantuml-src'), `${name}: the source is embedded`);
   assert.ok(!/<script|\son[a-z]+=/i.test(svg), `${name}: script content`);
+  assert.ok(!svg.includes(' xlink:') || /^<svg[^>]*\sxmlns:xlink=/.test(svg), `${name}: undeclared xlink prefix`);
   for (const match of svg.matchAll(/\sid="([^"]*)"/g)) assert.ok(match[1].startsWith('p-'), `${name}: unprefixed id ${match[1]}`);
   for (const match of svg.matchAll(/href="([^"]*)"/g)) {
     assert.ok(match[1].startsWith('#') || match[1].startsWith('data:image/png;base64,'), `${name}: external href ${match[1]}`);

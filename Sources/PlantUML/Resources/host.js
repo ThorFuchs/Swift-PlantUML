@@ -42,6 +42,10 @@
       .replace(/<a\s[^>]*>/g, '')
       .replace(/<a>/g, '')
       .replace(/<\/a>/g, '');
+    // Attributes set with setAttributeNS keep their xlink: prefix; declare it on the root element.
+    if (/\sxlink:/.test(out) && !/^<svg[^>]*\sxmlns:xlink=/.test(out)) {
+      out = out.replace(/^<svg/, '<svg xmlns:xlink="http://www.w3.org/1999/xlink"');
+    }
     const ids = new Set();
     for (const match of out.matchAll(ID)) ids.add(match[1]);
     if (ids.size) {
