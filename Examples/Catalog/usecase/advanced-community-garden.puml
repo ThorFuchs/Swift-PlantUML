@@ -1,0 +1,39 @@
+@startuml
+title Community garden app
+left to right direction
+
+actor Gardener
+actor "Plot holder" as Holder
+actor Coordinator
+actor "Weather service" as Weather <<system>>
+Holder -|> Gardener
+Coordinator -|> Gardener
+
+rectangle "Garden app" {
+  usecase "Browse planting calendar" as Calendar
+  usecase "Book a tool" as Tool
+  usecase "Log a harvest" as Harvest
+  usecase "Swap seeds" as Seeds
+  usecase "Assign plots" as Assign
+  usecase "Send frost warning" as Frost
+  usecase "Sign in" as SignIn
+  usecase "Attach photo" as Photo
+}
+
+Gardener --> Calendar
+Gardener --> Seeds
+Holder --> Tool
+Holder --> Harvest
+Coordinator --> Assign
+Weather --> Frost
+
+Tool ..> SignIn : <<include>>
+Harvest ..> SignIn : <<include>>
+Assign ..> SignIn : <<include>>
+Photo .> Harvest : <<extend>>
+
+note right of Frost
+  Triggered when the
+  forecast drops below 2 °C
+end note
+@enduml

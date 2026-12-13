@@ -1,0 +1,9 @@
+@startyaml
+recipe: Pancakes
+serves: 4
+ingredients:
+  - flour
+  - milk
+  - eggs
+steps: 3
+@endyaml

@@ -1,0 +1,12 @@
+@startebnf
+title Plain-text recipe format
+(* A recipe file: heading line, ingredients, then numbered steps *)
+recipe = heading, newline, {ingredient}-, newline, {step}-;
+heading = "#", text;
+ingredient = "-", quantity, [unit], text, newline;
+quantity = number, ["/", number];
+unit = "g" | "kg" | "ml" | "l" | "tsp" | "tbsp" | "cup";
+step = number, ".", text, newline;
+number = digit, {digit};
+digit = ? any digit 0-9 ?;
+@endebnf

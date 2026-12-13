@@ -1,0 +1,15 @@
+@startuml
+title One pizza order
+object "order42 : Order" as order {
+  table = 7
+  status = "baking"
+}
+object "margherita : Pizza" as pizza {
+  size = "large"
+}
+object "extra : Topping" as topping {
+  name = "basil"
+}
+order --> pizza
+pizza --> topping
+@enduml

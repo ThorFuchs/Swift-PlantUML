@@ -1,0 +1,120 @@
+@startuml
+title <size:18><b>Seed library</b></size>\n<size:12>Information Engineering notation · v2 schema</size>
+hide circle
+skinparam nodesep 60
+skinparam ranksep 70
+
+<style>
+root {
+  FontColor #334155
+  LineColor #64748B
+}
+title {
+  FontColor #4F46E5
+}
+classDiagram {
+  entity {
+    BackgroundColor #EEF2FF
+    LineColor #4F46E5
+    RoundCorner 10
+    header {
+      FontStyle bold
+    }
+  }
+  arrow {
+    LineColor #64748B
+    FontColor #475569
+  }
+}
+.people {
+  BackgroundColor #FFF1EE
+  LineColor #F97362
+}
+.plants {
+  BackgroundColor #F0FDFA
+  LineColor #0D9488
+}
+.events {
+  BackgroundColor #FFFBEB
+  LineColor #F59E0B
+}
+@media (prefers-color-scheme: dark) {
+  root {
+    FontColor #E2E8F0
+    LineColor #94A3B8
+  }
+  title {
+    FontColor #818CF8
+  }
+  classDiagram {
+    entity {
+      BackgroundColor #1E1B4B
+      LineColor #818CF8
+    }
+    arrow {
+      LineColor #94A3B8
+      FontColor #CBD5E1
+    }
+  }
+  .people {
+    BackgroundColor #4C0519
+    LineColor #FDA4AF
+  }
+  .plants {
+    BackgroundColor #042F2E
+    LineColor #2DD4BF
+  }
+  .events {
+    BackgroundColor #451A03
+    LineColor #FCD34D
+  }
+}
+</style>
+
+entity "<&person> member" as Member <<people>> {
+  * member_id : int
+  --
+  * name : text
+  allotment : text
+}
+entity "<&leaf> variety" as Variety <<plants>> {
+  * variety_id : int
+  --
+  * species : text
+  * name : text
+  days_to_harvest : int
+}
+entity "<&box> seed_packet" as Packet <<plants>> {
+  * packet_id : int
+  --
+  * variety_id : int
+  * donor_id : int
+  harvest_year : int
+  germination_pct : int
+}
+entity "<&loop-circular> loan" as Loan <<events>> {
+  * loan_id : int
+  --
+  * packet_id : int
+  * member_id : int
+  borrowed_on : date
+  returned_seeds : int
+}
+entity "<&calendar> swap_day" as Swap <<events>> {
+  * swap_id : int
+  --
+  * held_on : date
+  venue : text
+}
+entity "attendance" as Attendance {
+  * swap_id : int
+  * member_id : int
+}
+
+Variety ||--|{ Packet : grown as
+Member ||--o{ Packet : donates
+Packet ||--o{ Loan : lent in
+Member ||--o{ Loan : borrows
+Swap ||--o{ Attendance
+Member ||--o{ Attendance
+@enduml

@@ -1,0 +1,60 @@
+@startuml
+title Music streaming catalogue
+hide empty members
+
+package Catalogue {
+  abstract class MediaItem {
+    # id : UUID
+    # title : String
+    + duration() : Duration
+  }
+  class Track {
+    - trackNumber : Int
+    - isrc : String
+  }
+  class Album {
+    - releaseYear : Int
+    + tracks() : List<Track>
+  }
+  class Artist {
+    + name : String
+    + country : String
+  }
+  enum Genre {
+    JAZZ
+    FOLK
+    ELECTRONIC
+    CLASSICAL
+  }
+}
+
+package Listening {
+  interface Playable {
+    + play()
+    + pause()
+  }
+  class Playlist<T : MediaItem> {
+    - items : List<T>
+    + add(item : T)
+    + shuffle()
+  }
+  class Listener {
+    + displayName : String
+  }
+}
+
+MediaItem <|-- Track
+MediaItem <|-- Album
+Album *-- "1..*" Track : contains
+Artist "1..*" -- "*" Album : records >
+Track --> Genre
+Playable <|.. Track
+Playable <|.. Playlist
+Listener "1" o-- "*" Playlist : owns
+Playlist o-- "*" MediaItem
+
+note right of Playlist
+  A playlist can mix tracks
+  and whole albums.
+end note
+@enduml

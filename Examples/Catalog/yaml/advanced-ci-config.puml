@@ -1,0 +1,41 @@
+@startyaml
+<style>
+yamlDiagram {
+  highlight {
+    BackgroundColor #FDE68A
+    FontColor #78350F
+  }
+}
+@media (prefers-color-scheme: dark) {
+  yamlDiagram {
+    highlight {
+      BackgroundColor #92400E
+      FontColor #FEF3C7
+    }
+  }
+}
+</style>
+#highlight "jobs" / "test" / "matrix"
+name: tidy-notes
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+jobs:
+  lint:
+    runs-on: linux
+    steps:
+      - checkout
+      - run: make lint
+  test:
+    runs-on: linux
+    matrix:
+      python: ["3.12", "3.13"]
+      database: [sqlite, postgres]
+    steps:
+      - checkout
+      - run: make test
+  docs:
+    needs: [lint, test]
+    publish: false
+@endyaml

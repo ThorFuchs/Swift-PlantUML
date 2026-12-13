@@ -1,0 +1,42 @@
+@startuml
+title Greenhouse controller, one morning
+scale 60 as 80 pixels
+
+clock "Tick (1 min)" as Clk with period 60
+binary "Light sensor" as Light
+robust "Vent" as Vent
+concise "Irrigation" as Water
+robust "Heater" as Heater
+
+Vent has Closed,Half,Open
+Heater has Off,Low,High
+
+@0
+Light is low
+Vent is Closed
+Water is Idle
+Heater is Low
+
+@120
+Light is high
+Heater is Off
+
+@180
+Water is "Drip zone A"
+Vent is Half
+
+@300
+Water is "Drip zone B"
+Vent is Open
+
+@420
+Water is Idle
+
+@480
+Vent is Half
+Heater is Low
+
+Heater@0 <-> @120 : warm-up
+Light@120 -> Water@180 : 1 h after sunrise
+highlight 300 to 420
+@enduml

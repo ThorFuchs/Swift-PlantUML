@@ -1,0 +1,13 @@
+@startuml
+title Library self-service kiosk
+left to right direction
+actor Reader
+rectangle Kiosk {
+  usecase "Borrow a book" as Borrow
+  usecase "Return a book" as Return
+  usecase "Renew a loan" as Renew
+}
+Reader --> Borrow
+Reader --> Return
+Reader --> Renew
+@enduml

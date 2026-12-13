@@ -1,0 +1,53 @@
+@startuml
+title Chess club tournament, round 3 snapshot
+
+object "spring : Tournament" as T {
+  name = "Spring rapid"
+  rounds = 5
+  timeControl = "15+10"
+}
+object "round3 : Round" as R3 {
+  number = 3
+  date = 2026-04-18
+}
+object "board1 : Game" as G1 {
+  result = "1-0"
+  moves = 41
+}
+object "board2 : Game" as G2 {
+  result = "½-½"
+  moves = 63
+}
+object "mira : Player" as P1 {
+  rating = 1840
+  points = 2.5
+}
+object "tomas : Player" as P2 {
+  rating = 1795
+  points = 1.5
+}
+object "ana : Player" as P3 {
+  rating = 1712
+  points = 2.0
+}
+object "levi : Player" as P4 {
+  rating = 1650
+  points = 1.5
+}
+map "standings : Map" as Standings {
+  1 => mira
+  2 => ana
+  3 => tomas
+  4 => levi
+}
+
+T *-- R3
+R3 *-- G1
+R3 *-- G2
+G1 --> P1 : white
+G1 --> P2 : black
+G2 --> P3 : white
+G2 --> P4 : black
+T --> Standings
+note right of G2 : Draw by repetition
+@enduml

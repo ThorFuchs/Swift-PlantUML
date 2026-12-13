@@ -1,0 +1,39 @@
+@startuml
+title City library: from goals to infrastructure
+<style>
+archimate {
+  FontColor #1E293B
+}
+</style>
+
+rectangle "Motivation" {
+  archimate #Motivation "Reading for everyone" as goal <<motivation-goal>>
+  archimate #Motivation "Open late on weekdays" as req <<motivation-requirement>>
+}
+rectangle "Business" {
+  archimate #Business "Member" as member <<business-actor>>
+  archimate #Business "Lending" as lending <<business-service>>
+  archimate #Business "Reserve and collect" as reserve <<business-process>>
+  archimate #Business "Loan record" as loan <<business-object>>
+}
+rectangle "Application" {
+  archimate #Application "Catalogue" as catalogue <<application-component>>
+  archimate #Application "Self-service kiosk" as kiosk <<application-component>>
+  archimate #Application "Search" as search <<application-service>>
+}
+rectangle "Technology" {
+  archimate #Technology "Library server" as server <<technology-node>>
+  archimate #Technology "RFID gates" as gates <<technology-device>>
+}
+
+req ..> goal : realises
+lending ..> req : realises
+member --> lending
+reserve --> lending : realises
+reserve --> loan : writes
+catalogue --> search : realises
+search --> reserve : serves
+kiosk --> reserve : serves
+server --> catalogue : hosts
+gates --> kiosk : feeds
+@enduml

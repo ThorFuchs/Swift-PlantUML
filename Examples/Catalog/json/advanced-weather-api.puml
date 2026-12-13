@@ -1,0 +1,39 @@
+@startjson
+<style>
+jsonDiagram {
+  highlight {
+    BackgroundColor #FDE68A
+    FontColor #78350F
+  }
+}
+@media (prefers-color-scheme: dark) {
+  jsonDiagram {
+    highlight {
+      BackgroundColor #92400E
+      FontColor #FEF3C7
+    }
+  }
+}
+</style>
+#highlight "daily" / "0" / "summary"
+#highlight "alerts"
+{
+  "station": {
+    "id": "LK-031",
+    "name": "Lakeside pier",
+    "elevation_m": 112,
+    "location": { "lat": 46.512, "lon": 6.633 }
+  },
+  "current": {
+    "temp_c": 18.4,
+    "wind_kmh": 22,
+    "conditions": "partly cloudy"
+  },
+  "daily": [
+    { "date": "2026-07-14", "min": 14, "max": 26, "summary": "Sunny spells" },
+    { "date": "2026-07-15", "min": 15, "max": 23, "summary": "Showers" }
+  ],
+  "alerts": ["Strong gusts on the lake after 16:00"],
+  "sensors_offline": null
+}
+@endjson

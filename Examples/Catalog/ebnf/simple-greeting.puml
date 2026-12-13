@@ -1,0 +1,3 @@
+@startebnf
+greeting = ("hello" | "hi"), [","], name, "!";
+@endebnf

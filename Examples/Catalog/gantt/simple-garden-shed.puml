@@ -1,0 +1,9 @@
+@startgantt
+title Building a garden shed
+Project starts 2026-05-04
+[Pour foundation] lasts 3 days
+[Build frame] lasts 4 days
+[Build frame] starts at [Pour foundation]'s end
+[Roof and paint] lasts 3 days
+[Roof and paint] starts at [Build frame]'s end
+@endgantt

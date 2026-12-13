@@ -1,0 +1,43 @@
+@startuml
+title Concert ticket shop: production deployment
+
+actor Fan
+cloud "Content delivery network" as CDN
+
+node "Edge region" {
+  node "Load balancer" as LB
+}
+
+node "Application cluster" {
+  node "app-1" as App1 <<container>> {
+    artifact "shop-api.jar" as Api1
+  }
+  node "app-2" as App2 <<container>> {
+    artifact "shop-api.jar" as Api2
+  }
+  node "worker" as Worker <<container>> {
+    artifact "ticket-mailer" as Mailer
+  }
+}
+
+node "Data tier" {
+  database "Orders (primary)" as Primary
+  database "Orders (replica)" as Replica
+  queue "Ticket queue" as Queue
+}
+
+Fan --> CDN : static pages
+Fan --> LB : HTTPS
+LB --> App1
+LB --> App2
+App1 --> Primary
+App2 --> Primary
+Primary ..> Replica : streaming replication
+App1 --> Queue : paid orders
+App2 --> Queue
+Queue --> Worker
+note bottom of Worker
+  Sends PDF tickets
+  and seat maps
+end note
+@enduml

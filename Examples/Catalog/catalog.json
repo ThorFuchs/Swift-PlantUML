@@ -1,0 +1,1151 @@
+{
+  "schemaVersion": 1,
+  "engine": "plantuml",
+  "tiers": [
+    "simple",
+    "advanced",
+    "showcase"
+  ],
+  "types": [
+    {
+      "id": "sequence",
+      "title": "Sequence diagram",
+      "symbol": "arrow.left.arrow.right",
+      "summary": "Messages exchanged between participants over time.",
+      "examples": [
+        {
+          "file": "sequence/simple-coffee-order.puml",
+          "tier": "simple",
+          "title": "Ordering a flat white",
+          "summary": "An actor and two participants trading four messages.",
+          "features": [
+            "actor",
+            "messages",
+            "replies",
+            "title"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "sequence/advanced-password-reset.puml",
+          "tier": "advanced",
+          "title": "Password reset",
+          "summary": "A realistic reset flow with boxes, alternatives, notes and activations.",
+          "features": [
+            "autonumber",
+            "alt and opt",
+            "activation",
+            "box",
+            "notes",
+            "dividers"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "sequence/showcase-telescope-night.puml",
+          "tier": "showcase",
+          "title": "Booking a telescope night",
+          "summary": "A styled flow with icons, groups, separators and a reference, with light and dark palettes.",
+          "features": [
+            "style block",
+            "@media dark",
+            "OpenIconic icons",
+            "group and ref",
+            "custom autonumber"
+          ],
+          "darkSafe": true
+        }
+      ]
+    },
+    {
+      "id": "class",
+      "title": "Class diagram",
+      "symbol": "square.stack.3d.up",
+      "summary": "Classes, their members and how they relate.",
+      "examples": [
+        {
+          "file": "class/simple-library-books.puml",
+          "tier": "simple",
+          "title": "Lending library",
+          "summary": "Three classes with attributes, an aggregation and multiplicities.",
+          "features": [
+            "attributes",
+            "operations",
+            "aggregation",
+            "multiplicity"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "class/advanced-music-streaming.puml",
+          "tier": "advanced",
+          "title": "Music streaming catalogue",
+          "summary": "Packages, an abstract class, an interface, an enum and a generic class.",
+          "features": [
+            "packages",
+            "abstract and interface",
+            "enum",
+            "generics",
+            "composition",
+            "notes"
+          ],
+          "darkSafe": false
+        },
+        {
+          "file": "class/showcase-editor-plugins.puml",
+          "tier": "showcase",
+          "title": "Editor plugin system",
+          "summary": "Stereotype-coloured layers drawn with orthogonal lines and palette styles.",
+          "features": [
+            "style block",
+            "stereotype styles",
+            "@media dark",
+            "orthogonal lines",
+            "packages"
+          ],
+          "darkSafe": true
+        }
+      ]
+    },
+    {
+      "id": "activity",
+      "title": "Activity diagram",
+      "symbol": "arrow.triangle.branch",
+      "summary": "Workflows with steps, decisions and parallel branches.",
+      "examples": [
+        {
+          "file": "activity/simple-brew-tea.puml",
+          "tier": "simple",
+          "title": "Brewing tea",
+          "summary": "Five steps and one decision from start to stop.",
+          "features": [
+            "start and stop",
+            "if/else",
+            "actions"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "activity/advanced-bike-repair.puml",
+          "tier": "advanced",
+          "title": "Bicycle repair ticket",
+          "summary": "Swimlanes with a fork, a repeat loop, a switch and a note.",
+          "features": [
+            "swimlanes",
+            "fork",
+            "repeat loop",
+            "switch",
+            "notes"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "activity/showcase-release-pipeline.puml",
+          "tier": "showcase",
+          "title": "Release pipeline",
+          "summary": "A partitioned pipeline with parallel checks, an early exit and styled actions.",
+          "features": [
+            "partitions",
+            "fork",
+            "style block",
+            "stereotype styles",
+            "OpenIconic icons",
+            "@media dark"
+          ],
+          "darkSafe": true
+        }
+      ]
+    },
+    {
+      "id": "usecase",
+      "title": "Use case diagram",
+      "symbol": "person.2.circle",
+      "summary": "Actors and the goals a system offers them.",
+      "examples": [
+        {
+          "file": "usecase/simple-library-kiosk.puml",
+          "tier": "simple",
+          "title": "Library kiosk",
+          "summary": "One actor and three use cases inside a system boundary.",
+          "features": [
+            "actor",
+            "use cases",
+            "system boundary"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "usecase/advanced-community-garden.puml",
+          "tier": "advanced",
+          "title": "Community garden app",
+          "summary": "Actor generalisation, include and extend, and a system actor.",
+          "features": [
+            "generalisation",
+            "include",
+            "extend",
+            "stereotypes",
+            "notes"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "usecase/showcase-space-museum.puml",
+          "tier": "showcase",
+          "title": "Space museum visits",
+          "summary": "Awesome-style actors and use cases coloured by stereotype.",
+          "features": [
+            "actorStyle awesome",
+            "stereotype styles",
+            "OpenIconic icons",
+            "@media dark"
+          ],
+          "darkSafe": true
+        }
+      ]
+    },
+    {
+      "id": "component",
+      "title": "Component diagram",
+      "symbol": "puzzlepiece.extension",
+      "summary": "Software components, interfaces and their dependencies.",
+      "examples": [
+        {
+          "file": "component/simple-weather-station.puml",
+          "tier": "simple",
+          "title": "Backyard weather station",
+          "summary": "Three components and a database with labelled links.",
+          "features": [
+            "components",
+            "database",
+            "labelled links"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "component/advanced-recipe-platform.puml",
+          "tier": "advanced",
+          "title": "Recipe platform",
+          "summary": "Packages, provided and required interfaces, and the bundled bluegray theme.",
+          "features": [
+            "!theme bluegray",
+            "packages",
+            "interfaces",
+            "storage",
+            "notes"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "component/showcase-home-hub.puml",
+          "tier": "showcase",
+          "title": "Home automation hub",
+          "summary": "Frames and packages of components coloured by role.",
+          "features": [
+            "style block",
+            "stereotype styles",
+            "frames",
+            "OpenIconic icons",
+            "@media dark"
+          ],
+          "darkSafe": true
+        }
+      ]
+    },
+    {
+      "id": "state",
+      "title": "State diagram",
+      "symbol": "circle.dashed.inset.filled",
+      "summary": "States of a system and the events that move between them.",
+      "examples": [
+        {
+          "file": "state/simple-traffic-light.puml",
+          "tier": "simple",
+          "title": "Pedestrian crossing light",
+          "summary": "Three states in a cycle and a self-transition.",
+          "features": [
+            "initial state",
+            "transitions",
+            "self-transition"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "state/advanced-washing-machine.puml",
+          "tier": "advanced",
+          "title": "Washing machine controller",
+          "summary": "Composite states, history, concurrent regions and a note.",
+          "features": [
+            "composite states",
+            "history",
+            "concurrent regions",
+            "guards",
+            "notes"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "state/showcase-rover-mission.puml",
+          "tier": "showcase",
+          "title": "Lunar rover modes",
+          "summary": "Nested, concurrent and stereotype-coloured states with icons.",
+          "features": [
+            "style block",
+            "stereotype styles",
+            "nested states",
+            "concurrent regions",
+            "@media dark"
+          ],
+          "darkSafe": true
+        }
+      ]
+    },
+    {
+      "id": "deployment",
+      "title": "Deployment diagram",
+      "symbol": "server.rack",
+      "summary": "Where software runs: nodes, artifacts and networks.",
+      "examples": [
+        {
+          "file": "deployment/simple-photo-blog.puml",
+          "tier": "simple",
+          "title": "Photo blog hosting",
+          "summary": "A node with an artifact, a database and a cloud.",
+          "features": [
+            "node",
+            "artifact",
+            "database",
+            "cloud"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "deployment/advanced-ticket-shop.puml",
+          "tier": "advanced",
+          "title": "Concert ticket shop",
+          "summary": "Nested nodes, containers, a queue and replication.",
+          "features": [
+            "nested nodes",
+            "stereotypes",
+            "queue",
+            "dashed links",
+            "notes"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "deployment/showcase-observatory-network.puml",
+          "tier": "showcase",
+          "title": "Radio observatory data path",
+          "summary": "Sites, compute and storage coloured by role, with explicit link directions.",
+          "features": [
+            "style block",
+            "stereotype styles",
+            "link directions",
+            "OpenIconic icons",
+            "@media dark"
+          ],
+          "darkSafe": true
+        }
+      ]
+    },
+    {
+      "id": "object",
+      "title": "Object diagram",
+      "symbol": "cube.transparent",
+      "summary": "A snapshot of objects and their field values.",
+      "examples": [
+        {
+          "file": "object/simple-pizza-order.puml",
+          "tier": "simple",
+          "title": "One pizza order",
+          "summary": "Three objects with fields and links.",
+          "features": [
+            "objects",
+            "fields",
+            "links"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "object/advanced-tournament-snapshot.puml",
+          "tier": "advanced",
+          "title": "Chess tournament snapshot",
+          "summary": "Objects, a map, compositions, link labels and a note.",
+          "features": [
+            "map",
+            "composition",
+            "link labels",
+            "notes"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "object/showcase-kitchen-inventory.puml",
+          "tier": "showcase",
+          "title": "Saturday dinner service",
+          "summary": "Dishes and stock maps coloured by stereotype.",
+          "features": [
+            "style block",
+            "stereotype styles",
+            "maps",
+            "dependencies",
+            "@media dark"
+          ],
+          "darkSafe": true
+        }
+      ]
+    },
+    {
+      "id": "er",
+      "title": "Entity relationship (IE)",
+      "symbol": "tablecells",
+      "summary": "Database tables and relationships in crow's foot notation.",
+      "examples": [
+        {
+          "file": "er/simple-blog.puml",
+          "tier": "simple",
+          "title": "Blog database",
+          "summary": "Two entities and a one-to-many relationship.",
+          "features": [
+            "entities",
+            "mandatory fields",
+            "one-to-many"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "er/advanced-bike-share.puml",
+          "tier": "advanced",
+          "title": "Bike-share schema",
+          "summary": "Five tables with keys and optional and mandatory cardinalities.",
+          "features": [
+            "primary and foreign keys",
+            "cardinalities",
+            "zero or one",
+            "labels"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "er/showcase-seed-library.puml",
+          "tier": "showcase",
+          "title": "Seed library",
+          "summary": "Entities coloured by domain, with icons and a join table.",
+          "features": [
+            "style block",
+            "stereotype styles",
+            "OpenIconic icons",
+            "@media dark"
+          ],
+          "darkSafe": true
+        }
+      ]
+    },
+    {
+      "id": "mindmap",
+      "title": "Mind map",
+      "symbol": "brain.head.profile",
+      "summary": "Ideas branching out from a central topic.",
+      "examples": [
+        {
+          "file": "mindmap/simple-weekend-trip.puml",
+          "tier": "simple",
+          "title": "Weekend trip",
+          "summary": "A root with three branches and leaves.",
+          "features": [
+            "root",
+            "branches",
+            "leaves"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "mindmap/advanced-podcast-launch.puml",
+          "tier": "advanced",
+          "title": "Podcast launch",
+          "summary": "Branches on both sides, a boxless node, a styled node, a caption and a legend.",
+          "features": [
+            "left side",
+            "boxless node",
+            "stereotype style",
+            "legend",
+            "caption"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "mindmap/showcase-language-learning.puml",
+          "tier": "showcase",
+          "title": "Learning Portuguese",
+          "summary": "Four colour-coded branches around a bold root.",
+          "features": [
+            "style block",
+            "depth selector",
+            "stereotype styles",
+            "OpenIconic icons",
+            "@media dark"
+          ],
+          "darkSafe": true
+        }
+      ]
+    },
+    {
+      "id": "gantt",
+      "title": "Gantt chart",
+      "symbol": "calendar.day.timeline.left",
+      "summary": "Tasks and milestones laid out on a calendar.",
+      "examples": [
+        {
+          "file": "gantt/simple-garden-shed.puml",
+          "tier": "simple",
+          "title": "Building a garden shed",
+          "summary": "Three tasks that follow each other.",
+          "features": [
+            "tasks",
+            "durations",
+            "dependencies"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "gantt/advanced-app-release.puml",
+          "tier": "advanced",
+          "title": "App release plan",
+          "summary": "Separators, closed days, progress, milestones, today and a note.",
+          "features": [
+            "separators",
+            "closed days",
+            "completion",
+            "milestones",
+            "today",
+            "notes"
+          ],
+          "darkSafe": false
+        },
+        {
+          "file": "gantt/showcase-film-festival.puml",
+          "tier": "showcase",
+          "title": "Short film festival",
+          "summary": "A weekly-scale plan with styled tasks, separators and milestones.",
+          "features": [
+            "style block",
+            "printscale weekly",
+            "milestones",
+            "@media dark"
+          ],
+          "darkSafe": true
+        }
+      ]
+    },
+    {
+      "id": "timing",
+      "title": "Timing diagram",
+      "symbol": "waveform.path",
+      "summary": "How signals and states change over time.",
+      "examples": [
+        {
+          "file": "timing/simple-doorbell.puml",
+          "tier": "simple",
+          "title": "Smart doorbell",
+          "summary": "A robust and a concise signal over twelve ticks.",
+          "features": [
+            "robust",
+            "concise",
+            "time points"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "timing/advanced-greenhouse-controller.puml",
+          "tier": "advanced",
+          "title": "Greenhouse controller",
+          "summary": "A clock, a binary signal, ordered states, a message, a constraint and a highlight.",
+          "features": [
+            "clock",
+            "binary",
+            "state order",
+            "messages",
+            "constraints",
+            "highlight"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "timing/showcase-subway-signals.puml",
+          "tier": "showcase",
+          "title": "Platform at rush hour",
+          "summary": "Styled signals with icons, a dwell constraint and a highlighted interval.",
+          "features": [
+            "style block",
+            "scale",
+            "constraint",
+            "highlight",
+            "@media dark"
+          ],
+          "darkSafe": true
+        }
+      ]
+    },
+    {
+      "id": "wbs",
+      "title": "Work breakdown structure",
+      "symbol": "list.bullet.indent",
+      "summary": "A project broken down into deliverables and tasks.",
+      "examples": [
+        {
+          "file": "wbs/simple-bake-sale.puml",
+          "tier": "simple",
+          "title": "School bake sale",
+          "summary": "Three work packages with tasks.",
+          "features": [
+            "levels",
+            "work packages"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "wbs/advanced-museum-exhibit.puml",
+          "tier": "advanced",
+          "title": "Travelling exhibit",
+          "summary": "Numbered packages, a left-side branch and a boxless node.",
+          "features": [
+            "numbering",
+            "left side",
+            "boxless node",
+            "title"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "wbs/showcase-community-radio.puml",
+          "tier": "showcase",
+          "title": "Community radio launch",
+          "summary": "Colour-coded work packages under a bold root.",
+          "features": [
+            "style block",
+            "depth selector",
+            "stereotype styles",
+            "OpenIconic icons",
+            "@media dark"
+          ],
+          "darkSafe": true
+        }
+      ]
+    },
+    {
+      "id": "json",
+      "title": "JSON data",
+      "symbol": "curlybraces",
+      "summary": "A JSON document drawn as nested tables.",
+      "examples": [
+        {
+          "file": "json/simple-book.puml",
+          "tier": "simple",
+          "title": "Book record",
+          "summary": "A flat object with an array.",
+          "features": [
+            "object",
+            "array",
+            "boolean"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "json/advanced-weather-api.puml",
+          "tier": "advanced",
+          "title": "Weather API response",
+          "summary": "Nested objects and arrays, null and highlighted paths.",
+          "features": [
+            "nested objects",
+            "arrays",
+            "null",
+            "#highlight",
+            "style block"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "json/showcase-game-save.puml",
+          "tier": "showcase",
+          "title": "Game save file",
+          "summary": "A styled save file with highlighted fields.",
+          "features": [
+            "style block",
+            "#highlight",
+            "@media dark",
+            "separator style"
+          ],
+          "darkSafe": true
+        }
+      ]
+    },
+    {
+      "id": "yaml",
+      "title": "YAML data",
+      "symbol": "doc.plaintext",
+      "summary": "A YAML document drawn as nested tables.",
+      "examples": [
+        {
+          "file": "yaml/simple-recipe.puml",
+          "tier": "simple",
+          "title": "Pancake recipe",
+          "summary": "Keys, numbers and a list.",
+          "features": [
+            "mappings",
+            "lists",
+            "scalars"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "yaml/advanced-ci-config.puml",
+          "tier": "advanced",
+          "title": "CI configuration",
+          "summary": "A pipeline config with nested mappings, flow lists and a highlight.",
+          "features": [
+            "nested mappings",
+            "flow lists",
+            "#highlight",
+            "style block"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "yaml/showcase-trail-guide.puml",
+          "tier": "showcase",
+          "title": "Hiking trail guide",
+          "summary": "A teal-styled trail description with highlighted warnings.",
+          "features": [
+            "style block",
+            "#highlight",
+            "@media dark",
+            "lists of mappings"
+          ],
+          "darkSafe": true
+        }
+      ]
+    },
+    {
+      "id": "salt",
+      "title": "Wireframe (Salt)",
+      "symbol": "macwindow",
+      "summary": "Sketches of user interfaces built from text.",
+      "examples": [
+        {
+          "file": "salt/simple-login.puml",
+          "tier": "simple",
+          "title": "Sign-in form",
+          "summary": "Text fields, a checkbox and two buttons.",
+          "features": [
+            "text fields",
+            "checkbox",
+            "buttons"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "salt/advanced-trip-planner.puml",
+          "tier": "advanced",
+          "title": "Trip planner window",
+          "summary": "Menu, tabs, a droplist, radio buttons, a table and separators.",
+          "features": [
+            "menu bar",
+            "tabs",
+            "droplist",
+            "radio buttons",
+            "table",
+            "separators"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "salt/showcase-music-player.puml",
+          "tier": "showcase",
+          "title": "Music player",
+          "summary": "A tree, a track table, icons, rich text and a control bar.",
+          "features": [
+            "tree",
+            "table",
+            "OpenIconic icons",
+            "creole text",
+            "colour"
+          ],
+          "darkSafe": true
+        }
+      ]
+    },
+    {
+      "id": "nwdiag",
+      "title": "Network diagram",
+      "symbol": "network",
+      "summary": "Networks, their addresses and the hosts on them.",
+      "examples": [
+        {
+          "file": "nwdiag/simple-home-network.puml",
+          "tier": "simple",
+          "title": "Home network",
+          "summary": "One network with three hosts and addresses.",
+          "features": [
+            "network",
+            "addresses",
+            "hosts"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "nwdiag/advanced-school-lab.puml",
+          "tier": "advanced",
+          "title": "School computer lab",
+          "summary": "Several networks joined by a switch, a cloud, shapes and a group.",
+          "features": [
+            "multiple networks",
+            "shapes",
+            "descriptions",
+            "group",
+            "title"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "nwdiag/showcase-bakery-chain.puml",
+          "tier": "showcase",
+          "title": "Bakery chain network",
+          "summary": "A styled multi-site network with icons and a group.",
+          "features": [
+            "style block",
+            "OpenIconic icons",
+            "group",
+            "@media dark"
+          ],
+          "darkSafe": true
+        }
+      ]
+    },
+    {
+      "id": "archimate",
+      "title": "ArchiMate",
+      "symbol": "building.columns",
+      "summary": "Enterprise architecture across business, application and technology layers.",
+      "examples": [
+        {
+          "file": "archimate/simple-bike-rental.puml",
+          "tier": "simple",
+          "title": "Bike rental layers",
+          "summary": "One element per layer with serving relations.",
+          "features": [
+            "layer colours",
+            "archimate stereotypes",
+            "relations"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "archimate/advanced-library-services.puml",
+          "tier": "advanced",
+          "title": "City library services",
+          "summary": "Motivation, business, application and technology groups.",
+          "features": [
+            "layer colours",
+            "grouping",
+            "realisation",
+            "motivation elements"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "archimate/showcase-solar-cooperative.puml",
+          "tier": "showcase",
+          "title": "Solar co-operative",
+          "summary": "A four-layer view with palette fills and styled groups.",
+          "features": [
+            "style block",
+            "custom fills",
+            "OpenIconic icons",
+            "@media dark"
+          ],
+          "darkSafe": true
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "title": "Chart",
+      "symbol": "chart.bar.xaxis",
+      "summary": "Bar, line and stacked charts drawn by PlantUML.",
+      "examples": [
+        {
+          "file": "chart/simple-library-visits.puml",
+          "tier": "simple",
+          "title": "Library visits",
+          "summary": "One bar series over six months.",
+          "features": [
+            "bar",
+            "categories",
+            "axis range"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "chart/advanced-cafe-weather.puml",
+          "tier": "advanced",
+          "title": "Ice-cream café sales",
+          "summary": "Bars and a line on a secondary axis, with axis titles and a legend.",
+          "features": [
+            "bar and line",
+            "secondary axis",
+            "axis titles",
+            "legend"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "chart/showcase-solar-garden.puml",
+          "tier": "showcase",
+          "title": "Solar garden energy",
+          "summary": "Three stacked series, a demand line, a grid and an annotation.",
+          "features": [
+            "stacked bars",
+            "line",
+            "grid",
+            "annotation",
+            "legend",
+            "palette colours"
+          ],
+          "darkSafe": true
+        }
+      ]
+    },
+    {
+      "id": "chen",
+      "title": "Entity relationship (Chen)",
+      "symbol": "diamond",
+      "summary": "Entities, relationships and attributes in Chen notation.",
+      "examples": [
+        {
+          "file": "chen/simple-music-school.puml",
+          "tier": "simple",
+          "title": "Music school",
+          "summary": "Two entities, a many-to-many relationship and attributes.",
+          "features": [
+            "entities",
+            "relationship",
+            "key attribute",
+            "cardinality"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "chen/advanced-airline.puml",
+          "tier": "advanced",
+          "title": "Airline bookings",
+          "summary": "Composite, multi-valued and derived attributes, a weak entity and total participation.",
+          "features": [
+            "composite attribute",
+            "multi-valued",
+            "derived",
+            "weak entity",
+            "total participation"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "chen/showcase-zoo-keepers.puml",
+          "tier": "showcase",
+          "title": "Hillside zoo",
+          "summary": "Min-max cardinalities, a specialisation and styled shapes.",
+          "features": [
+            "style block",
+            "(min,max) cardinality",
+            "specialisation",
+            "@media dark"
+          ],
+          "darkSafe": true
+        }
+      ]
+    },
+    {
+      "id": "ebnf",
+      "title": "EBNF grammar",
+      "symbol": "textformat.alt",
+      "summary": "Grammar rules drawn as railroad diagrams.",
+      "examples": [
+        {
+          "file": "ebnf/simple-greeting.puml",
+          "tier": "simple",
+          "title": "Greeting",
+          "summary": "One rule with a choice and an optional part.",
+          "features": [
+            "choice",
+            "optional",
+            "sequence"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "ebnf/advanced-recipe-format.puml",
+          "tier": "advanced",
+          "title": "Recipe file format",
+          "summary": "Several rules with repetition, special sequences and a comment.",
+          "features": [
+            "repetition",
+            "one or more",
+            "special sequence",
+            "comments",
+            "title"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "ebnf/showcase-dice-notation.puml",
+          "tier": "showcase",
+          "title": "Dice notation",
+          "summary": "A styled grammar for tabletop dice rolls.",
+          "features": [
+            "style block",
+            "@media dark",
+            "nested choices",
+            "comments"
+          ],
+          "darkSafe": true
+        }
+      ]
+    },
+    {
+      "id": "regex",
+      "title": "Regular expression",
+      "symbol": "text.magnifyingglass",
+      "summary": "A regular expression drawn as a railroad diagram.",
+      "examples": [
+        {
+          "file": "regex/simple-hex-colour.puml",
+          "tier": "simple",
+          "title": "Hex colour",
+          "summary": "A literal, a character class and a fixed repeat.",
+          "features": [
+            "character class",
+            "quantifier"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "regex/advanced-flight-code.puml",
+          "tier": "advanced",
+          "title": "Flight booking reference",
+          "summary": "Anchors, named groups, an optional group and ranges.",
+          "features": [
+            "anchors",
+            "named groups",
+            "optional group",
+            "quantifier ranges"
+          ],
+          "darkSafe": false
+        },
+        {
+          "file": "regex/showcase-time-range.puml",
+          "tier": "showcase",
+          "title": "Opening hours",
+          "summary": "Alternations, nested groups and escapes for opening hours.",
+          "features": [
+            "alternation",
+            "non-capturing groups",
+            "escapes",
+            "title"
+          ],
+          "darkSafe": true
+        }
+      ]
+    },
+    {
+      "id": "packetdiag",
+      "title": "Packet diagram",
+      "symbol": "rectangle.split.3x1",
+      "summary": "The bit layout of a message or file header.",
+      "examples": [
+        {
+          "file": "packetdiag/simple-sensor-frame.puml",
+          "tier": "simple",
+          "title": "Sensor frame",
+          "summary": "Three fields on a 16-bit grid.",
+          "features": [
+            "bit ranges",
+            "column width"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "packetdiag/advanced-drone-telemetry.puml",
+          "tier": "advanced",
+          "title": "Drone telemetry packet",
+          "summary": "A 160-bit packet on a 32-bit grid.",
+          "features": [
+            "32-bit columns",
+            "node height",
+            "multi-row fields",
+            "title"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "packetdiag/showcase-midi-message.puml",
+          "tier": "showcase",
+          "title": "Synth note-on message",
+          "summary": "Single-bit flags and fields with palette colours.",
+          "features": [
+            "single bits",
+            "style block",
+            "@media dark",
+            "node height"
+          ],
+          "darkSafe": true
+        }
+      ]
+    },
+    {
+      "id": "creole",
+      "title": "Creole text",
+      "symbol": "text.alignleft",
+      "summary": "Rich text with headings, lists and tables.",
+      "examples": [
+        {
+          "file": "creole/simple-shopping-note.puml",
+          "tier": "simple",
+          "title": "Market list",
+          "summary": "A heading and a bulleted list.",
+          "features": [
+            "heading",
+            "bullets",
+            "bold"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "creole/advanced-release-notes.puml",
+          "tier": "advanced",
+          "title": "Release notes",
+          "summary": "Headings, bullets, numbered lists, inline styles and a table.",
+          "features": [
+            "headings",
+            "numbered list",
+            "inline styles",
+            "table"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "creole/showcase-trail-card.puml",
+          "tier": "showcase",
+          "title": "Trail card",
+          "summary": "A coloured title, a stats table, icons and emoji.",
+          "features": [
+            "colour",
+            "OpenIconic icons",
+            "emoji",
+            "table",
+            "sizes"
+          ],
+          "darkSafe": true
+        }
+      ]
+    }
+  ]
+}

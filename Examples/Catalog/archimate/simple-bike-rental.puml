@@ -1,0 +1,15 @@
+@startuml
+title Bike rental, three layers
+<style>
+archimate {
+  FontColor #1E293B
+}
+</style>
+archimate #Business "Rider" as rider <<business-actor>>
+archimate #Business "Rent a bike" as rent <<business-process>>
+archimate #Application "Rental app" as app <<application-component>>
+archimate #Technology "Dock controller" as dock <<technology-device>>
+rider --> rent
+app -up-> rent : serves
+dock -up-> app : serves
+@enduml

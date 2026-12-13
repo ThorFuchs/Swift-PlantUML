@@ -1,0 +1,10 @@
+@startuml
+title Ordering a flat white
+actor Guest
+participant Kiosk
+participant Barista
+Guest -> Kiosk : choose flat white
+Kiosk -> Barista : send order #42
+Barista --> Kiosk : order ready
+Kiosk --> Guest : call number 42
+@enduml

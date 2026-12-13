@@ -1,0 +1,158 @@
+@startuml
+title <size:18><b>Plugin system of a text editor</b></size>\n<size:12>Quill editor · extension API v2</size>
+hide empty members
+skinparam linetype ortho
+skinparam nodesep 50
+skinparam ranksep 60
+
+<style>
+root {
+  FontColor #334155
+  LineColor #64748B
+}
+title {
+  FontColor #4F46E5
+}
+classDiagram {
+  class {
+    BackgroundColor #EEF2FF
+    LineColor #4F46E5
+    RoundCorner 10
+    header {
+      FontStyle bold
+    }
+  }
+  arrow {
+    LineColor #64748B
+    FontColor #475569
+  }
+  package {
+    BackgroundColor transparent
+    LineColor #94A3B8
+    FontColor #475569
+  }
+  note {
+    BackgroundColor #FFFBEB
+    LineColor #F59E0B
+  }
+  .core {
+    BackgroundColor #EEF2FF
+    LineColor #4F46E5
+  }
+  .api {
+    BackgroundColor #F0FDFA
+    LineColor #0D9488
+  }
+  .plugin {
+    BackgroundColor #FFF1EE
+    LineColor #F97362
+  }
+}
+@media (prefers-color-scheme: dark) {
+  root {
+    FontColor #E2E8F0
+    LineColor #94A3B8
+  }
+  title {
+    FontColor #818CF8
+  }
+  classDiagram {
+    class {
+      BackgroundColor #1E1B4B
+      LineColor #818CF8
+    }
+    arrow {
+      LineColor #94A3B8
+      FontColor #CBD5E1
+    }
+    package {
+      LineColor #64748B
+      FontColor #CBD5E1
+    }
+    note {
+      BackgroundColor #451A03
+      LineColor #FCD34D
+    }
+    .core {
+      BackgroundColor #1E1B4B
+      LineColor #818CF8
+    }
+    .api {
+      BackgroundColor #042F2E
+      LineColor #2DD4BF
+    }
+    .plugin {
+      BackgroundColor #4C0519
+      LineColor #FDA4AF
+    }
+  }
+}
+</style>
+
+package "Core" {
+  class Editor <<core>> {
+    + open(path : String) : Document
+    + registry : PluginRegistry
+  }
+  class Document <<core>> {
+    + text : String
+    + language : String
+    + apply(edit : Edit)
+  }
+  class PluginRegistry <<core>> {
+    - plugins : List<Plugin>
+    + register(plugin : Plugin)
+    + emit(event : Event)
+  }
+}
+
+package "Extension API" {
+  interface Plugin <<api>> {
+    + id : String
+    + activate(context : Context)
+    + deactivate()
+  }
+  interface Command <<api>> {
+    + title : String
+    + run(document : Document)
+  }
+  class Context <<api>> {
+    + subscribe(kind : EventKind, handler)
+    + addCommand(command : Command)
+  }
+  enum EventKind <<api>> {
+    OPENED
+    SAVED
+    CHANGED
+  }
+}
+
+package "Bundled plugins" {
+  class WordCount <<plugin>> {
+    + words(document : Document) : Int
+  }
+  class AutoSave <<plugin>> {
+    - interval : Duration
+  }
+  class SpellCheck <<plugin>> {
+    - dictionary : String
+    + suggestions(word : String) : List<String>
+  }
+}
+
+Editor *-- "1" PluginRegistry
+Editor --> "*" Document : opens
+PluginRegistry o-- "*" Plugin
+Plugin ..> Context : receives
+Context --> EventKind
+Context o-- "*" Command
+Plugin <|.. WordCount
+Plugin <|.. AutoSave
+Plugin <|.. SpellCheck
+SpellCheck ..> Command : adds "Fix spelling"
+
+note bottom of AutoSave
+  Listens for <b>CHANGED</b> and
+  saves after 30 s of quiet.
+end note
+@enduml
