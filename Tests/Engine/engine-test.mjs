@@ -106,3 +106,25 @@ console.log('ok errors, includes, loops and limits');
 const env = await render(engine, '@startuml\nAlice -> Bob : %date("yyyy") %getenv("HOME")\n@enduml');
 assert.match(env.svg, />2000\s*</);
 console.log('ok fixed date and empty environment');
+
+// Every example in the catalogue renders in light and dark mode without an error image.
+const catalogDirectory = path.join(root, 'Examples/Catalog');
+const catalog = JSON.parse(fs.readFileSync(path.join(catalogDirectory, 'catalog.json'), 'utf8'));
+let catalogRenders = 0;
+for (const type of catalog.types) {
+  for (const example of type.examples) {
+    const source = fs.readFileSync(path.join(catalogDirectory, example.file), 'utf8');
+    for (const dark of [false, true]) {
+      const result = await render(engine, source, { dark });
+      const name = `${example.file}${dark ? ' (dark)' : ''}`;
+      assert.equal(typeof result.svg, 'string', `${name}: ${result.failure}`);
+      assert.ok(!/\[From [^<]*\(line \d+\)|Syntax Error|not supported|not recognized/.test(result.svg), `${name}: error image`);
+      if (outputDirectory && !dark) {
+        fs.mkdirSync(path.join(outputDirectory, 'catalog'), { recursive: true });
+        fs.writeFileSync(path.join(outputDirectory, 'catalog', example.file.replace('/', '-').replace(/\.puml$/, '.svg')), result.svg);
+      }
+      catalogRenders++;
+    }
+  }
+}
+console.log(`ok ${catalogRenders} catalogue renders`);
