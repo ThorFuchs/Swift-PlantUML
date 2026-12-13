@@ -5,7 +5,7 @@ import PackageDescription
 let package = Package(
     name: "Swift-PlantUML",
     // Swift-GraphViz and Swift-VectorKit link Rust bridges that support macOS and iOS.
-    platforms: [.macOS(.v14), .iOS(.v17)],
+    platforms: [.macOS(.v15), .iOS(.v18)],
     products: [
         .library(name: "PlantUML", targets: ["PlantUML"]),
     ],

@@ -41,7 +41,7 @@ Graphviz and VectorKit bridges; no Rust or Java toolchain is needed.
 ## Requirements
 
 - Swift 6.4 tools and Xcode 27.2 or newer.
-- macOS 14 or iOS 17. visionOS isn't supported yet: the Rust bridges of the
+- macOS 15 or iOS 18. visionOS isn't supported yet: the Rust bridges of the
   dependencies have no visionOS build.
 
 ## How it works

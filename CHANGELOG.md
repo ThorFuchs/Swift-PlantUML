@@ -2,6 +2,8 @@
 
 ## Unreleased (0.1.0)
 
+- Requires macOS 15 and iOS 18 or later, the platform floor shared by every
+  package in the engine portfolio.
 - `PlantUMLRenderer`, `PlantUMLView` and `PlantUMLEngine` render PlantUML
   diagrams to SVG, vector PDF and PNG, offline, without WebKit or Java:
   PlantUML 1.2026.10's official JavaScript build runs in JavaScriptCore,
