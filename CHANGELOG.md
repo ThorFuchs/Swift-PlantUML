@@ -27,8 +27,19 @@
 - Engine crashes on Creole horizontal rules (`----` in `@startcreole`) and on
   colours set only inside a `<style>` `@media` block are reported as
   `PlantUMLError.parse` at the offending line, with a fix. After an engine
-  crash the next render starts in a fresh JavaScript context, because the
-  crash can leave PlantUML's layout state changed.
+  crash, crash image or JavaScript exception the next render starts in a fresh
+  JavaScript context; the context is dropped before another render can use it.
+- Renders don't depend on earlier renders: PlantUML tries the diagram type
+  that read the previous diagram first for sources of ten lines or more, so a
+  sequence of ten or more messages became a description diagram, laid out by
+  Graphviz, after a class or component diagram. The engine now resets that
+  memory between renders.
+- Drawings over `PlantUMLOptions.maximumDimension` fail with one message,
+  "The diagram is too large: it is larger than 16384 points", whether
+  PlantUML, Graphviz or the output check finds them.
+- A render that waits behind one that misses its deadline moves to the fresh
+  JavaScript context instead of waiting for the abandoned one, and a render
+  whose caller already gave up no longer starts.
 - `Documentation/KNOWN-UPSTREAM-ISSUES.md` lists PlantUML bugs that affect the
   package and the workarounds the example catalogue uses.
 - An example catalogue in `Examples/Catalog`: 72 original examples covering

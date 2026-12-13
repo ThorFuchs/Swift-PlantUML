@@ -11,6 +11,8 @@ import JavaScriptCore
 /// access. Graph diagrams are laid out by Graphviz through Swift-GraphViz, and
 /// text is measured with CoreText in the bundled Liberation fonts. A lock
 /// serializes calls, so one engine can be shared across tasks and threads.
+/// Each render reads its source as a fresh engine would: errors and the
+/// diagrams rendered before don't change its output.
 ///
 /// ```swift
 /// let drawing = try PlantUMLEngine.shared.svg("Alice -> Bob : hello")
@@ -60,6 +62,65 @@ public final class PlantUMLEngine: @unchecked Sendable {
         if slot === stale { slot = Slot() }
     }
 
+    /// One render's claim on a slot, shared by the caller and the engine thread.
+    ///
+    /// The caller cancels it when the deadline passes. A render that was still
+    /// waiting for a slot then never starts, and only a render that was running
+    /// leaves its slot behind, so a render that merely waited doesn't make the
+    /// engine load PlantUML again.
+    private final class Ticket: @unchecked Sendable {
+        private let lock = NSLock()
+        private var cancelled = false
+        private var slot: Slot?
+
+        /// Records that the render runs in `slot`; false once the caller gave up.
+        func start(in slot: Slot) -> Bool {
+            lock.lock()
+            defer { lock.unlock() }
+            guard !cancelled else { return false }
+            self.slot = slot
+            return true
+        }
+
+        /// Gives up the render and returns the slot it runs in, if it started.
+        func cancel() -> Slot? {
+            lock.lock()
+            defer { lock.unlock() }
+            cancelled = true
+            return slot
+        }
+
+        var isCancelled: Bool {
+            lock.lock()
+            defer { lock.unlock() }
+            return cancelled
+        }
+    }
+
+    /// Thrown on the engine thread when the caller gave up before the render started.
+    private struct Cancelled: Error {}
+
+    /// Locks the current slot for `ticket` and returns it. A slot that is left
+    /// behind while this waits for it is skipped, so the render moves to the new one.
+    private func acquireSlot(for ticket: Ticket) throws -> Slot {
+        while true {
+            let slot = currentSlot
+            guard slot.lock.lock(before: Date(timeIntervalSinceNow: 0.05)) else {
+                if ticket.isCancelled { throw Cancelled() }
+                continue
+            }
+            guard slot === currentSlot else {
+                slot.lock.unlock()
+                continue
+            }
+            guard ticket.start(in: slot) else {
+                slot.lock.unlock()
+                throw Cancelled()
+            }
+            return slot
+        }
+    }
+
     /// The scripts evaluated in order when the context is created.
     static let scripts = ["prelude.js", "plantuml/plantuml.js", "host.js"]
     /// Data scripts the engine may load on demand: themes, OpenIconic icons and emoji.
@@ -76,7 +137,8 @@ public final class PlantUMLEngine: @unchecked Sendable {
     /// Renders a diagram as SVG.
     ///
     /// A source without an `@start…` line is treated as a UML diagram. The SVG
-    /// is deterministic: the same source, options and bundled versions give the same bytes.
+    /// is deterministic: the same source, options and bundled versions give the
+    /// same bytes, whatever the engine rendered before.
     /// - Parameters:
     ///   - source: The diagram in PlantUML's language.
     ///   - options: The render options.
@@ -88,68 +150,114 @@ public final class PlantUMLEngine: @unchecked Sendable {
 
     /// Loads PlantUML ahead of the first diagram. Failures are reported by the next render.
     func prewarm() {
-        let slot = currentSlot
-        _ = try? Self.onLargeStack(timeout: .seconds(60)) {
-            slot.lock.lock()
+        let ticket = Ticket()
+        _ = try? Self.onLargeStack(timeout: .seconds(60)) { [self] in
+            let slot = try acquireSlot(for: ticket)
             defer { slot.lock.unlock() }
             _ = try Self.loadedContext(in: slot)
         }
+        _ = ticket.cancel()
     }
 
     /// Renders a validated job.
     func render(_ job: PlantUMLRenderer.Job) throws -> PlantUMLSVG {
-        let slot = currentSlot
-        let value: [String: Any]
+        let ticket = Ticket()
+        let output: Output
         do {
-            value = try Self.onLargeStack(timeout: timeout) { try Self.run(job, in: slot) }
+            output = try Self.onLargeStack(timeout: timeout) { [self] in
+                let slot = try acquireSlot(for: ticket)
+                defer { slot.lock.unlock() }
+                return try Self.run(job, in: slot)
+            }
         } catch is TimedOut {
-            abandon(slot)
+            if let slot = ticket.cancel() { abandon(slot) }
             throw PlantUMLError.engine("The render took longer than \(timeout)")
         }
-        if let failure = value["failure"] as? String {
-            if failure.localizedCaseInsensitiveContains("too large") {
-                throw PlantUMLError.parse(PlantUMLDiagnostic(message: Self.cleaned(failure)))
+        return try Self.result(of: output, for: job)
+    }
+
+    /// What the engine returned for one render, read while its slot was locked.
+    enum Output: Sendable {
+        /// The engine reported an error instead of an image.
+        case failure(String)
+        /// An image, after the output check: the normalized SVG and what it shows.
+        case image(svg: String, outcome: Result<SVGInspection.Outcome, PlantUMLError>)
+    }
+
+    /// The message for every drawing over ``PlantUMLOptions/maximumDimension``,
+    /// whether PlantUML, Graphviz or the output check finds it.
+    static let tooLargeMessage = "The diagram is too large: it is larger than \(Int(PlantUMLOptions.maximumDimension)) points"
+
+    /// Turns the engine's output into a drawing or the error for `job`.
+    static func result(of output: Output, for job: PlantUMLRenderer.Job) throws -> PlantUMLSVG {
+        switch output {
+        case .failure(let failure):
+            // PlantUML's own size check: "Diagram too large for browser rendering: W×H (max …)".
+            if failure.contains("Diagram too large") {
+                throw PlantUMLError.parse(PlantUMLDiagnostic(message: tooLargeMessage))
             }
             if let diagnostic = PlantUMLSource.diagnose(engineFailure: failure, in: job.prepared) {
                 throw PlantUMLError.parse(diagnostic)
             }
-            throw PlantUMLError.engine(Self.cleaned(failure))
-        }
-        guard let raw = value["svg"] as? String, !raw.isEmpty else { throw PlantUMLError.engine("No SVG in the result") }
-        let svg = SVGInspection.normalizeFonts(raw)
-        switch SVGInspection.inspect(svg) {
-        case .failure(let error):
-            throw error
-        case .success(.syntaxError(let line, let message)):
-            let sourceLine = line.map { $0 - job.prepared.addedLines }.flatMap { $0 >= 1 ? $0 : nil }
-            throw PlantUMLError.parse(PlantUMLDiagnostic(message: message, line: sourceLine))
-        case .success(.crash(let cause)):
-            // Graphviz refuses graphs over its limits; PlantUML reports that as a crash.
-            let message = Self.cleaned(cause.replacingOccurrences(of: "java.io.IOException: ", with: ""))
-            if message.contains("Rejected graph") || message.localizedCaseInsensitiveContains("larger than") {
-                throw PlantUMLError.parse(PlantUMLDiagnostic(message: message))
+            throw PlantUMLError.engine(cleaned(failure))
+        case .image(let svg, let outcome):
+            switch outcome {
+            case .failure(let error):
+                throw error
+            case .success(.syntaxError(let line, let message)):
+                let sourceLine = line.map { $0 - job.prepared.addedLines }.flatMap { $0 >= 1 ? $0 : nil }
+                throw PlantUMLError.parse(PlantUMLDiagnostic(message: message, line: sourceLine))
+            case .success(.crash(let cause)):
+                // Graphviz refuses graphs over its limits; PlantUML reports that as a crash.
+                let message = cleaned(cause.replacingOccurrences(of: "java.io.IOException: ", with: ""))
+                if message.localizedCaseInsensitiveContains("larger than") {
+                    throw PlantUMLError.parse(PlantUMLDiagnostic(message: tooLargeMessage))
+                }
+                if message.contains("Rejected graph") {
+                    throw PlantUMLError.parse(PlantUMLDiagnostic(message: message))
+                }
+                if let diagnostic = PlantUMLSource.diagnose(engineFailure: cause, in: job.prepared) {
+                    throw PlantUMLError.parse(diagnostic)
+                }
+                throw PlantUMLError.engine(message)
+            case .success(.unsupported(let directive)):
+                throw PlantUMLError.parse(PlantUMLSource.diagnose(unsupportedDirective: directive, in: job.prepared))
+            case .success(.drawing(let width, let height)):
+                guard width <= PlantUMLOptions.maximumDimension, height <= PlantUMLOptions.maximumDimension else {
+                    throw PlantUMLError.parse(PlantUMLDiagnostic(message: tooLargeMessage))
+                }
+                return PlantUMLSVG(svg: svg, size: CGSize(width: width, height: height))
             }
-            if let diagnostic = PlantUMLSource.diagnose(engineFailure: cause, in: job.prepared) {
-                throw PlantUMLError.parse(diagnostic)
-            }
-            throw PlantUMLError.engine(message)
-        case .success(.unsupported(let directive)):
-            throw PlantUMLError.parse(PlantUMLSource.diagnose(unsupportedDirective: directive, in: job.prepared))
-        case .success(.drawing(let width, let height)):
-            guard width <= PlantUMLOptions.maximumDimension, height <= PlantUMLOptions.maximumDimension else {
-                throw PlantUMLError.parse(PlantUMLDiagnostic(message: "The diagram is larger than \(Int(PlantUMLOptions.maximumDimension)) points"))
-            }
-            return PlantUMLSVG(svg: svg, size: CGSize(width: width, height: height))
         }
     }
 
-    /// Runs the engine in `slot` and returns its result object.
-    private static func run(_ job: PlantUMLRenderer.Job, in slot: Slot) throws -> [String: Any] {
-        slot.lock.lock()
-        defer { slot.lock.unlock() }
+    /// Runs the engine in `slot` and reads its result. Call with `slot.lock` held.
+    ///
+    /// A Java exception can leave PlantUML's static state half-changed, so after
+    /// any engine error, crash image or JavaScript exception the context is
+    /// dropped and the next render starts from a fresh one. This happens before
+    /// the lock is released, so no other render can run in the old context.
+    private static func run(_ job: PlantUMLRenderer.Job, in slot: Slot) throws -> Output {
+        let output: Output
+        do {
+            output = try evaluate(job, in: slot)
+        } catch {
+            slot.context = nil
+            throw error
+        }
+        switch output {
+        case .failure, .image(_, .success(.crash)):
+            slot.context = nil
+        case .image:
+            break
+        }
+        return output
+    }
+
+    /// Runs one render in the slot's context. Call with `slot.lock` held.
+    private static func evaluate(_ job: PlantUMLRenderer.Job, in slot: Slot) throws -> Output {
         let context = try loadedContext(in: slot)
         guard let function = context.objectForKeyedSubscript("plantumlRender"), !function.isUndefined else {
-            slot.context = nil
             throw PlantUMLError.engine("plantumlRender is missing")
         }
         let options: [String: Any] = [
@@ -169,33 +277,22 @@ public final class PlantUMLEngine: @unchecked Sendable {
         var idle = 0
         while state.objectForKeyedSubscript("done")?.toBool() != true {
             steps += 1
-            guard steps <= Self.maximumSteps else {
-                slot.context = nil
-                throw PlantUMLError.engine("The render didn't complete")
-            }
+            guard steps <= Self.maximumSteps else { throw PlantUMLError.engine("The render didn't complete") }
             let ran = context.evaluateScript("__runTimer()")?.toBool() ?? false
             if let exception = context.exception {
                 context.exception = nil
-                slot.context = nil
                 throw PlantUMLError.engine(exception.toString() ?? "JavaScript exception")
             }
             idle = ran ? 0 : idle + 1
-            if idle > 8 {
-                slot.context = nil
-                throw PlantUMLError.engine("The render stopped without a result")
-            }
+            if idle > 8 { throw PlantUMLError.engine("The render stopped without a result") }
         }
         guard let value = state.objectForKeyedSubscript("result")?.toDictionary() as? [String: Any] else {
             throw PlantUMLError.engine("The render returned no result")
         }
-        // A Java exception can leave PlantUML's state half-changed (a crash in a
-        // <style> block changes how later diagrams are laid out), so the next
-        // render starts from a fresh context. "Too large" is a clean check.
-        if let failure = value["failure"] as? String, failure.contains("Exception"),
-           !failure.localizedCaseInsensitiveContains("too large") {
-            slot.context = nil
-        }
-        return value
+        if let failure = value["failure"] as? String { return .failure(failure) }
+        guard let raw = value["svg"] as? String, !raw.isEmpty else { throw PlantUMLError.engine("No SVG in the result") }
+        let svg = SVGInspection.normalizeFonts(raw)
+        return .image(svg: svg, outcome: SVGInspection.inspect(svg))
     }
 
     /// The stack size of the thread that runs the engine. PlantUML's layout code

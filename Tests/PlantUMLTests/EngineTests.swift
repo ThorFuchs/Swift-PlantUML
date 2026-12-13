@@ -183,22 +183,145 @@ struct EngineTests {
     @Test("Oversized drawings are rejected")
     func tooLarge() {
         // Two participants and a thousand messages: fast, but far taller than the limit.
-        let tall = (0..<1_000).map { "Alice -> Bob : message \($0)" }.joined(separator: "\n")
+        let tall = Self.messages(1_000)
         do {
             _ = try engine.svg(tall)
             Issue.record("expected a parse error")
         } catch PlantUMLError.parse(let diagnostic) {
-            #expect(diagnostic.message.contains("too large"), "\(diagnostic)")
+            #expect(diagnostic.message == PlantUMLEngine.tooLargeMessage, "\(diagnostic)")
         } catch {
             Issue.record("unexpected \(error)")
         }
     }
 
+    @Test("Graphviz's size limit gives the same message")
+    func tooLargeForGraphviz() {
+        // A chain of classes, taller than the limit: Graphviz refuses it before PlantUML's own check.
+        let chain = (0..<250).map { "class C\($0)\nC\($0) --> C\($0 + 1)" }.joined(separator: "\n")
+        do {
+            _ = try engine.svg(chain)
+            Issue.record("expected a parse error")
+        } catch PlantUMLError.parse(let diagnostic) {
+            #expect(diagnostic.message == PlantUMLEngine.tooLargeMessage, "\(diagnostic)")
+        } catch {
+            Issue.record("unexpected \(error)")
+        }
+    }
+
+    @Test("PlantUML's, Graphviz's and the output check's size limits give one message", arguments: [
+        PlantUMLEngine.Output.failure("java.lang.RuntimeException: Diagram too large for browser rendering: 157x28610 (max 16384; override via the maxSvgSize option, or set it to 0 to disable this check)"),
+        .image(svg: "<svg/>", outcome: .success(.crash(cause: "java.io.IOException: Error: Graphviz: Rejected graph: The drawing is larger than 16384 points"))),
+        .image(svg: "<svg/>", outcome: .success(.drawing(width: 20_000, height: 10))),
+    ])
+    func tooLargeMessage(output: PlantUMLEngine.Output) throws {
+        let job = try PlantUMLRenderer.Job(PlantUMLRenderer.Request("Alice -> Bob"))
+        do {
+            _ = try PlantUMLEngine.result(of: output, for: job)
+            Issue.record("expected a parse error")
+        } catch PlantUMLError.parse(let diagnostic) {
+            #expect(diagnostic.message == "The diagram is too large: it is larger than 16384 points")
+        }
+    }
+
+    @Test("A graph diagram or a crash doesn't change how later diagrams are read")
+    func independentOfEarlierRenders() throws {
+        // PlantUML tries the factory that read the previous diagram first for sources of ten lines or more,
+        // which made these messages a description diagram after a class diagram, laid out by Graphviz.
+        let sequence = Self.messages(10)
+        let reference = try PlantUMLEngine().svg(sequence)
+        #expect(reference.svg.contains("participant-lifeline"))
+        let engine = PlantUMLEngine()
+        _ = try engine.svg(Samples.classDiagram.source)
+        #expect(try engine.svg(sequence) == reference)
+        #expect(throws: PlantUMLError.self) { try engine.svg(Self.mediaCrash) }
+        #expect(try engine.svg(sequence) == reference)
+        _ = try engine.svg(Samples.component.source)
+        do {
+            _ = try engine.svg(Self.messages(1_000))
+            Issue.record("expected a parse error")
+        } catch PlantUMLError.parse(let diagnostic) {
+            #expect(diagnostic.message == PlantUMLEngine.tooLargeMessage, "\(diagnostic)")
+        }
+        #expect(try engine.svg(sequence) == reference)
+    }
+
+    @Test("Concurrent renders on one engine each get their own result")
+    func concurrentRenders() throws {
+        let sequence = Self.messages(10)
+        let expectedSequence = try PlantUMLEngine().svg(sequence)
+        let expectedClass = try PlantUMLEngine().svg(Samples.classDiagram.source)
+        enum Expected { case drawing(PlantUMLSVG), parse(String) }
+        let cases: [(String, Expected)] = [
+            (sequence, .drawing(expectedSequence)),
+            (Samples.classDiagram.source, .drawing(expectedClass)),
+            (Self.mediaCrash, .parse("outside the @media block")),
+            ("@startcreole\nThe plan\n----\nThe result\n@endcreole", .parse("Horizontal rules")),
+            (Self.messages(1_000), .parse(PlantUMLEngine.tooLargeMessage)),
+        ]
+        let jobs = cases + cases
+        // Long enough for every render to wait for all the others, and for the contexts dropped after crashes.
+        let engine = PlantUMLEngine(timeout: .seconds(180))
+        let sources = jobs.map(\.0)
+        let results = Results(count: sources.count)
+        DispatchQueue.concurrentPerform(iterations: sources.count) { index in
+            results.set(index, Result { try engine.svg(sources[index]) })
+        }
+        for (index, (source, expected)) in jobs.enumerated() {
+            let name = String(source.prefix(40))
+            guard let result = results.get(index) else {
+                Issue.record("\(name): no result")
+                continue
+            }
+            switch (expected, result) {
+            case (.drawing(let drawing), .success(let actual)):
+                #expect(actual == drawing, "\(name)")
+            case (.parse(let message), .failure(let error)):
+                guard case .parse(let diagnostic)? = error as? PlantUMLError else {
+                    Issue.record("\(name): unexpected \(error)")
+                    continue
+                }
+                #expect(diagnostic.message.contains(message), "\(name): \(diagnostic)")
+            default:
+                Issue.record("\(name): unexpected \(result)")
+            }
+        }
+    }
+
+    /// `count` messages from Alice to Bob, without `@startuml`.
+    static func messages(_ count: Int) -> String {
+        (0..<count).map { "Alice -> Bob : message \($0)" }.joined(separator: "\n")
+    }
+
+    /// A dark-only style colour: crashes the bundled PlantUML after it read the class diagram.
+    static let mediaCrash = "@startuml\n<style>\n@media dark {\n  class { BackgroundColor #1E1B4B }\n}\n</style>\nclass Foo\n@enduml"
+
+    /// Results collected from several threads.
+    final class Results: @unchecked Sendable {
+        private let lock = NSLock()
+        private var values: [Result<PlantUMLSVG, any Error>?]
+
+        init(count: Int) { values = Array(repeating: nil, count: count) }
+
+        func set(_ index: Int, _ value: Result<PlantUMLSVG, any Error>) {
+            lock.lock()
+            values[index] = value
+            lock.unlock()
+        }
+
+        func get(_ index: Int) -> Result<PlantUMLSVG, any Error>? {
+            lock.lock()
+            defer { lock.unlock() }
+            return values[index]
+        }
+    }
+
     @Test("A render that misses its deadline fails at once, and the engine keeps working")
     func deadline() throws {
-        // Hundreds of sequence participants take PlantUML minutes to lay out, in one script call.
-        let slow = (0..<250).map { "A\($0) -> B\($0)" }.joined(separator: "\n")
-        let engine = PlantUMLEngine(timeout: .seconds(5))
+        // Hundreds of sequence participants take PlantUML minutes to lay out, in one script call:
+        // 250 take seconds, and each hundred more takes several times as long, so 400 stay far
+        // over the deadline in release builds on fast machines too.
+        let slow = (0..<400).map { "A\($0) -> B\($0)" }.joined(separator: "\n")
+        let engine = PlantUMLEngine(timeout: .seconds(3))
         // Loading PlantUML takes about a second, longer under parallel tests; load it outside the deadline.
         engine.prewarm()
         let clock = ContinuousClock()
@@ -209,7 +332,7 @@ struct EngineTests {
         } catch PlantUMLError.engine(let message) {
             #expect(message.contains("longer than"), "\(message)")
         }
-        #expect(start.duration(to: clock.now) < .seconds(8))
+        #expect(start.duration(to: clock.now) < .seconds(6))
         // The engine continues with a fresh context; load it again outside the deadline.
         engine.prewarm()
         let drawing = try engine.svg("Alice -> Bob : after the timeout")
