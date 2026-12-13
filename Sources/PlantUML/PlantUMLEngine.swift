@@ -82,6 +82,13 @@ public final class PlantUMLEngine: @unchecked Sendable {
         case .success(.syntaxError(let line, let message)):
             let sourceLine = line.map { $0 - job.prepared.addedLines }.flatMap { $0 >= 1 ? $0 : nil }
             throw PlantUMLError.parse(PlantUMLDiagnostic(message: message, line: sourceLine))
+        case .success(.crash(let cause)):
+            // Graphviz refuses graphs over its limits; PlantUML reports that as a crash.
+            let message = Self.cleaned(cause.replacingOccurrences(of: "java.io.IOException: ", with: ""))
+            if message.contains("Rejected graph") || message.localizedCaseInsensitiveContains("larger than") {
+                throw PlantUMLError.parse(PlantUMLDiagnostic(message: message))
+            }
+            throw PlantUMLError.engine(message)
         case .success(.drawing(let width, let height)):
             guard width <= PlantUMLOptions.maximumDimension, height <= PlantUMLOptions.maximumDimension else {
                 throw PlantUMLError.parse(PlantUMLDiagnostic(message: "The diagram is larger than \(Int(PlantUMLOptions.maximumDimension)) points"))

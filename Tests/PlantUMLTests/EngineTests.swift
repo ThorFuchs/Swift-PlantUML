@@ -107,10 +107,19 @@ struct EngineTests {
         #expect(throws: PlantUMLError.self) { try engine.svg("!function $f($x)\n!return $f($x + 1)\n!endfunction\nA -> B : $f(1)") }
     }
 
-    @Test("Oversized drawings are rejected")
+    @Test("Oversized drawings are rejected, including graphs Graphviz refuses")
     func tooLarge() {
-        let lines = (0..<900).map { "A\($0) -> B\($0)" }.joined(separator: "\n")
-        #expect(throws: PlantUMLError.self) { try engine.svg(lines) }
+        let sequence = "@startuml\n" + (0..<300).map { "A\($0) -> B\($0)" }.joined(separator: "\n") + "\n@enduml"
+        #expect(throws: PlantUMLError.self) { try engine.svg(sequence) }
+        let graph = (0..<900).map { "A\($0) -> B\($0)" }.joined(separator: "\n")
+        do {
+            _ = try engine.svg(graph)
+            Issue.record("expected a parse error")
+        } catch PlantUMLError.parse(let diagnostic) {
+            #expect(diagnostic.message.contains("larger than"), "\(diagnostic)")
+        } catch {
+            Issue.record("unexpected \(error)")
+        }
     }
 
     @Test("The date is fixed and the environment is empty")
