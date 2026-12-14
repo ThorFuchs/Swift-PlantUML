@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: If you use Swift-PlantUML in your work, please cite it as below.
+title: Swift-PlantUML
+abstract: PlantUML diagrams for SwiftUI and document export, rendered offline into deterministic SVG, vector PDF and PNG.
+type: software
+authors:
+  - given-names: Thor
+    family-names: Fuchs
+repository-code: https://github.com/ThorFuchs/Swift-PlantUML
+url: https://swiftpackageindex.com/ThorFuchs/Swift-PlantUML
+license: Apache-2.0
+version: 0.1.0
+keywords:
+  - swift
+  - swiftui
+  - plantuml
+  - uml
+  - diagrams
+  - svg

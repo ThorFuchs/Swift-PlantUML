@@ -1,0 +1,4 @@
+@startuml
+!theme cerulean from https://example.com/themes
+Alice -> Bob
+@enduml

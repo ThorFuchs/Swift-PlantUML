@@ -1,0 +1,116 @@
+@startuml
+title <size:18><b>Radio observatory data path</b></size>\n<size:12>From dishes to the public archive</size>
+skinparam nodesep 35
+skinparam ranksep 55
+
+<style>
+root {
+  FontColor #334155
+  LineColor #64748B
+}
+title {
+  FontColor #4F46E5
+}
+componentDiagram {
+  node, rectangle {
+    BackgroundColor #EEF2FF
+    LineColor #4F46E5
+    RoundCorner 10
+  }
+  artifact {
+    BackgroundColor #FFFFFF
+    LineColor #6366F1
+  }
+  database, storage {
+    BackgroundColor #F0FDFA
+    LineColor #0D9488
+  }
+  cloud {
+    BackgroundColor #F0F9FF
+    LineColor #0EA5E9
+  }
+  arrow {
+    LineColor #64748B
+    FontColor #475569
+  }
+}
+.site {
+  BackgroundColor #FFFBEB
+  LineColor #F59E0B
+}
+.compute {
+  BackgroundColor #F5F3FF
+  LineColor #8B5CF6
+}
+@media (prefers-color-scheme: dark) {
+  root {
+    FontColor #E2E8F0
+    LineColor #94A3B8
+  }
+  title {
+    FontColor #818CF8
+  }
+  componentDiagram {
+    node, rectangle {
+      BackgroundColor #1E1B4B
+      LineColor #818CF8
+    }
+    artifact {
+      BackgroundColor #312E81
+      LineColor #A5B4FC
+    }
+    database, storage {
+      BackgroundColor #042F2E
+      LineColor #2DD4BF
+    }
+    cloud {
+      BackgroundColor #082F49
+      LineColor #7DD3FC
+    }
+    arrow {
+      LineColor #94A3B8
+      FontColor #CBD5E1
+    }
+  }
+  .site {
+    BackgroundColor #451A03
+    LineColor #FCD34D
+  }
+  .compute {
+    BackgroundColor #2E1065
+    LineColor #C4B5FD
+  }
+}
+</style>
+
+node "<&target> Dish array (16 antennas)" as Dishes <<site>> {
+  artifact "Receivers" as Rx
+  artifact "Digitisers" as Dig
+}
+
+node "<&cog> Correlator room" as Correlator <<site>> {
+  artifact "FX correlator" as FX
+  storage "Hot buffer\n48 h" as Buffer
+}
+
+node "<&layers> Processing centre" as Centre <<compute>> {
+  node "Calibration nodes ×12" as Cal {
+    artifact "calibrate.py" as Calib
+  }
+  node "Imaging nodes ×32" as Img {
+    artifact "imager" as Imager
+  }
+}
+
+cloud "<&globe> Research network" as Net
+
+database "<&book> Public archive" as Archive
+
+Rx -right-> Dig
+Dig --> FX : 400 Gbit/s fibre
+FX -right-> Buffer : visibilities
+Buffer --> Net : nightly transfer
+Net -right-> Calib
+Calib -right-> Imager : calibrated data
+Imager --> Archive : images and cubes
+@enduml

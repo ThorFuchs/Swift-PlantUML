@@ -1,0 +1,93 @@
+@startnwdiag
+<style>
+root {
+  FontColor #334155
+  LineColor #64748B
+}
+title {
+  FontColor #4F46E5
+}
+nwdiagDiagram {
+  network {
+    BackgroundColor #EEF2FF
+    LineColor #4F46E5
+    FontColor #312E81
+  }
+  server {
+    BackgroundColor #F0FDFA
+    LineColor #0D9488
+    FontColor #134E4A
+  }
+  arrow {
+    LineColor #64748B
+    FontColor #475569
+  }
+  group {
+    BackgroundColor #FFF1EE
+    LineColor #F97362
+  }
+}
+@media (prefers-color-scheme: dark) {
+  root {
+    FontColor #E2E8F0
+    LineColor #94A3B8
+  }
+  title {
+    FontColor #818CF8
+  }
+  nwdiagDiagram {
+    network {
+      BackgroundColor #1E1B4B
+      LineColor #818CF8
+      FontColor #E0E7FF
+    }
+    server {
+      BackgroundColor #042F2E
+      LineColor #2DD4BF
+      FontColor #CCFBF1
+    }
+    arrow {
+      LineColor #94A3B8
+      FontColor #CBD5E1
+    }
+    group {
+      BackgroundColor #4C0519
+      LineColor #FDA4AF
+    }
+  }
+}
+</style>
+title <size:18><b>Golden Crust bakeries</b></size>\n<size:12>Head office and two shops</size>
+nwdiag {
+  vpn [shape = cloud, description = "<&cloud> Site-to-site VPN"];
+  vpn -- gateway;
+
+  network office {
+    address = "172.16.0.0/24"
+    description = "<&home> Head office"
+    gateway [address = "172.16.0.1", description = "<&shield> Gateway"];
+    erp [address = "172.16.0.10", shape = database, description = "<&book> Orders and stock"];
+    planner [address = "172.16.0.11", description = "<&calendar> Bake planner"];
+  }
+  network shop_north {
+    address = "172.16.10.0/24"
+    description = "<&map-marker> Shop North"
+    gateway;
+    till_n [address = "172.16.10.5", description = "<&credit-card> Till"];
+    oven_n [address = "172.16.10.8", description = "<&fire> Smart oven"];
+  }
+  network shop_harbour {
+    address = "172.16.20.0/24"
+    description = "<&map-marker> Shop Harbour"
+    gateway;
+    till_h [address = "172.16.20.5", description = "<&credit-card> Till"];
+    oven_h [address = "172.16.20.8", description = "<&fire> Smart oven"];
+    display_h [address = "172.16.20.9", description = "<&monitor> Menu board"];
+  }
+  group ovens {
+    description = "Firmware updated together";
+    oven_n;
+    oven_h;
+  }
+}
+@endnwdiag

@@ -1,0 +1,100 @@
+@startmindmap
+<style>
+mindmapDiagram {
+  node {
+    BackgroundColor #EEF2FF
+    LineColor #4F46E5
+    FontColor #312E81
+    RoundCorner 16
+    Padding 8
+    Margin 6
+  }
+  :depth(0) {
+    BackgroundColor #4F46E5
+    LineColor #4F46E5
+    FontColor #FFFFFF
+    FontSize 18
+    FontStyle bold
+    Padding 14
+  }
+  arrow {
+    LineColor #94A3B8
+    LineThickness 1.5
+  }
+  .listen {
+    BackgroundColor #F0FDFA
+    LineColor #0D9488
+    FontColor #134E4A
+  }
+  .speak {
+    BackgroundColor #FFF1EE
+    LineColor #F97362
+    FontColor #7F1D1D
+  }
+  .read {
+    BackgroundColor #FFFBEB
+    LineColor #F59E0B
+    FontColor #78350F
+  }
+  .write {
+    BackgroundColor #F5F3FF
+    LineColor #8B5CF6
+    FontColor #4C1D95
+  }
+}
+@media (prefers-color-scheme: dark) {
+  mindmapDiagram {
+    node {
+      BackgroundColor #1E1B4B
+      LineColor #818CF8
+      FontColor #E0E7FF
+    }
+    :depth(0) {
+      BackgroundColor #818CF8
+      LineColor #818CF8
+      FontColor #1E1B4B
+    }
+    arrow {
+      LineColor #64748B
+    }
+    .listen {
+      BackgroundColor #042F2E
+      LineColor #2DD4BF
+      FontColor #CCFBF1
+    }
+    .speak {
+      BackgroundColor #4C0519
+      LineColor #FDA4AF
+      FontColor #FFE4E6
+    }
+    .read {
+      BackgroundColor #451A03
+      LineColor #FCD34D
+      FontColor #FEF3C7
+    }
+    .write {
+      BackgroundColor #2E1065
+      LineColor #C4B5FD
+      FontColor #EDE9FE
+    }
+  }
+}
+</style>
+* <&globe> Learning Portuguese\nin six months
+** <&headphones> Listening <<listen>>
+*** Slow news podcast <<listen>>
+*** Films with subtitles <<listen>>
+*** Market conversations <<listen>>
+** <&chat> Speaking <<speak>>
+*** Weekly tandem partner <<speak>>
+*** Shadowing drills <<speak>>
+*** Order lunch without English <<speak>>
+left side
+** <&book> Reading <<read>>
+*** Graded readers, level B1 <<read>>
+*** Recipe blogs <<read>>
+*** Song lyrics <<read>>
+** <&pencil> Writing <<write>>
+*** Five-line diary <<write>>
+*** Postcards to the tandem partner <<write>>
+@endmindmap

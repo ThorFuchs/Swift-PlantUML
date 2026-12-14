@@ -1,0 +1,112 @@
+@startuml
+title <size:18><b>Saturday dinner service</b></size>\n<size:12>Kitchen inventory at 18:00</size>
+
+<style>
+root {
+  FontColor #334155
+  LineColor #64748B
+}
+title {
+  FontColor #4F46E5
+}
+objectDiagram {
+  object, map {
+    BackgroundColor #EEF2FF
+    LineColor #4F46E5
+    RoundCorner 10
+  }
+  arrow {
+    LineColor #64748B
+    FontColor #475569
+  }
+  note {
+    BackgroundColor #FFFBEB
+    LineColor #F59E0B
+  }
+}
+.dish {
+  BackgroundColor #FFF1EE
+  LineColor #F97362
+  FontColor #334155
+}
+.stock {
+  BackgroundColor #F0FDFA
+  LineColor #0D9488
+  FontColor #334155
+}
+@media (prefers-color-scheme: dark) {
+  root {
+    FontColor #E2E8F0
+    LineColor #94A3B8
+  }
+  title {
+    FontColor #818CF8
+  }
+  objectDiagram {
+    object, map {
+      BackgroundColor #1E1B4B
+      LineColor #818CF8
+    }
+    arrow {
+      LineColor #94A3B8
+      FontColor #CBD5E1
+    }
+    note {
+      BackgroundColor #451A03
+      LineColor #FCD34D
+    }
+  }
+  .dish {
+    BackgroundColor #4C0519
+    LineColor #FDA4AF
+    FontColor #E2E8F0
+  }
+  .stock {
+    BackgroundColor #042F2E
+    LineColor #2DD4BF
+    FontColor #E2E8F0
+  }
+}
+</style>
+
+object "<&clipboard> menu : Menu" as Menu {
+  service = "dinner"
+  covers = 64
+}
+object "risotto : Dish" as Risotto <<dish>> {
+  portions = 18
+  price = 21.50
+}
+object "trout : Dish" as Trout <<dish>> {
+  portions = 22
+  price = 26.00
+}
+object "tart : Dish" as Tart <<dish>> {
+  portions = 30
+  price = 9.50
+}
+map "<&box> pantry : Stock" as Pantry <<stock>> {
+  arborio rice => 6 kg
+  parmesan => 1.2 kg
+  butter => 4 kg
+  flour => 10 kg
+}
+map "<&droplet> cold room : Stock" as Cold <<stock>> {
+  trout fillets => 24
+  cream => 5 l
+  lemons => 30
+}
+
+Menu *-- Risotto
+Menu *-- Trout
+Menu *-- Tart
+Risotto ..> Pantry : arborio, parmesan, butter
+Trout ..> Cold : fillets, lemons
+Tart ..> Pantry : flour, butter
+Tart ..> Cold : cream
+
+note bottom of Cold
+  Two trout fillets spare:
+  enough for one walk-in table.
+end note
+@enduml

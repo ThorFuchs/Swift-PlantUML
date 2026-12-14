@@ -1,0 +1,17 @@
+@startuml
+title Lending library
+class Library {
+  name : String
+  lend(book : Book, to : Member)
+}
+class Book {
+  title : String
+  isbn : String
+}
+class Member {
+  name : String
+  cardNumber : Int
+}
+Library "1" o-- "*" Book : holds
+Member "1" -- "0..3" Book : borrows
+@enduml

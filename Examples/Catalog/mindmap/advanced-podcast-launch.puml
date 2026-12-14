@@ -1,0 +1,46 @@
+@startmindmap
+<style>
+mindmapDiagram {
+  .done {
+    BackgroundColor #CCFBF1
+    LineColor #0D9488
+  }
+}
+@media (prefers-color-scheme: dark) {
+  mindmapDiagram {
+    .done {
+      BackgroundColor #134E4A
+      LineColor #2DD4BF
+    }
+  }
+}
+</style>
+title Launching a science podcast
+caption Planning board, week 1
+* Pocket Universe\npodcast
+** Format
+*** 25-minute episodes
+*** Two hosts, one guest
+*** Listener question\nat the end
+** Season one
+*** Black holes
+*** Tardigrades
+*** Ocean currents
+*** Volcanoes on Io
+left side
+** Production
+*** Recording
+**** Portable recorder
+**** Quiet room at the library
+*** Editing
+**** Remove filler words
+**** Add intro music
+** Promotion
+*** Trailer episode <<done>>
+*** Science fair stand
+***_ Newsletter (maybe later)
+legend right
+  Teal: done
+  No box: idea only
+endlegend
+@endmindmap

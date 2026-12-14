@@ -1,0 +1,17 @@
+@startuml
+title Blog database
+hide circle
+entity Author {
+  * id : int
+  --
+  name : text
+}
+entity Post {
+  * id : int
+  --
+  * author_id : int
+  title : text
+  published : date
+}
+Author ||--o{ Post : writes
+@enduml

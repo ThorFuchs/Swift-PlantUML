@@ -1,0 +1,14 @@
+@startuml
+skinparam defaultFontName "Helvetica Neue"
+object user1 {
+  name = "Dummy"
+  id = 123
+}
+object user2
+map CapitalCity {
+ UK => London
+ USA => Washington
+}
+user1 --> user2
+user1 --> CapitalCity
+@enduml

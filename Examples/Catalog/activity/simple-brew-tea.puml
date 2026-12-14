@@ -1,0 +1,13 @@
+@startuml
+title Brewing a pot of tea
+start
+:Boil water;
+:Warm the pot;
+if (Green tea?) then (yes)
+  :Let water cool to 80 °C;
+else (no)
+endif
+:Steep the leaves;
+:Pour and enjoy;
+stop
+@enduml

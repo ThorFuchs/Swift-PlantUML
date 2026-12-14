@@ -1,0 +1,10 @@
+@startnwdiag
+nwdiag {
+  network home {
+    address = "192.168.1.0/24"
+    router [address = "192.168.1.1"];
+    laptop [address = "192.168.1.20"];
+    printer [address = "192.168.1.30"];
+  }
+}
+@endnwdiag

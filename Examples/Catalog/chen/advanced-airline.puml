@@ -1,0 +1,37 @@
+@startchen
+title Regional airline bookings
+entity PASSENGER {
+  PassengerID <<key>>
+  Name {
+    Given
+    Family
+  }
+  Phone <<multi>>
+  Age <<derived>>
+}
+entity FLIGHT {
+  FlightNo <<key>>
+  Departs
+}
+entity AIRCRAFT {
+  TailNo <<key>>
+  Model
+}
+entity SEAT <<weak>> {
+  Row <<key>>
+  Letter <<key>>
+}
+relationship BOOKS {
+  Fare
+}
+relationship OPERATED_BY {
+}
+relationship HAS <<identifying>> {
+}
+PASSENGER -N- BOOKS
+BOOKS -M- FLIGHT
+FLIGHT =N= OPERATED_BY
+OPERATED_BY -1- AIRCRAFT
+AIRCRAFT -1- HAS
+HAS =N= SEAT
+@endchen

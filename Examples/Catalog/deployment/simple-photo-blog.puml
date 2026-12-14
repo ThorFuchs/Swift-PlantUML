@@ -1,0 +1,10 @@
+@startuml
+title Photo blog hosting
+node "Web server" as Web {
+  artifact "blog.war" as Blog
+}
+database "Post database" as DB
+cloud "Visitors" as Visitors
+Visitors --> Web : HTTPS
+Web --> DB : SQL
+@enduml

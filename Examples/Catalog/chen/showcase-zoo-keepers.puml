@@ -1,0 +1,94 @@
+@startchen
+<style>
+root {
+  FontColor #334155
+  LineColor #64748B
+}
+title {
+  FontColor #4F46E5
+}
+chenEerDiagram {
+  chenEntity {
+    BackgroundColor #EEF2FF
+    LineColor #4F46E5
+    FontColor #312E81
+  }
+  chenRelationship {
+    BackgroundColor #FFF1EE
+    LineColor #F97362
+    FontColor #7F1D1D
+  }
+  chenAttribute {
+    BackgroundColor #F0FDFA
+    LineColor #0D9488
+    FontColor #134E4A
+  }
+}
+@media (prefers-color-scheme: dark) {
+  root {
+    FontColor #E2E8F0
+    LineColor #94A3B8
+  }
+  title {
+    FontColor #818CF8
+  }
+  chenEerDiagram {
+    chenEntity {
+      BackgroundColor #1E1B4B
+      LineColor #818CF8
+      FontColor #E0E7FF
+    }
+    chenRelationship {
+      BackgroundColor #4C0519
+      LineColor #FDA4AF
+      FontColor #FFE4E6
+    }
+    chenAttribute {
+      BackgroundColor #042F2E
+      LineColor #2DD4BF
+      FontColor #CCFBF1
+    }
+  }
+}
+</style>
+title <size:18><b>Hillside zoo</b></size>\n<size:12>Chen notation · keepers, animals and enclosures</size>
+entity KEEPER {
+  KeeperID <<key>>
+  Name
+  Skills <<multi>>
+}
+entity ANIMAL {
+  Tag <<key>>
+  Species
+  Born
+  Age <<derived>>
+}
+entity MAMMAL {
+  LitterSize
+}
+entity BIRD {
+  Wingspan
+}
+entity ENCLOSURE {
+  Code <<key>>
+  Climate
+}
+entity FEEDING <<weak>> {
+  Time <<key>>
+  Diet
+}
+relationship CARES_FOR {
+  Since
+}
+relationship LIVES_IN {
+}
+relationship SCHEDULE <<identifying>> {
+}
+KEEPER -(1,N)- CARES_FOR
+CARES_FOR -(1,M)- ANIMAL
+ANIMAL =N= LIVES_IN
+LIVES_IN -1- ENCLOSURE
+ANIMAL -1- SCHEDULE
+SCHEDULE =N= FEEDING
+ANIMAL ->- d { MAMMAL, BIRD }
+@endchen

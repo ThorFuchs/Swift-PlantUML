@@ -1,0 +1,10 @@
+@startmindmap
+* Diagrams
+** Mermaid
+** PlantUML
+*** Sequence
+*** Class
+left side
+** Graphviz
+** Typst
+@endmindmap

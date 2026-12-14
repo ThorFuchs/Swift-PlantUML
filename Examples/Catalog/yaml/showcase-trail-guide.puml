@@ -1,0 +1,67 @@
+@startyaml
+<style>
+yamlDiagram {
+  node {
+    BackgroundColor #F0FDFA
+    LineColor #0D9488
+    FontColor #134E4A
+    RoundCorner 10
+    separator {
+      LineColor #99F6E4
+    }
+  }
+  arrow {
+    LineColor #2DD4BF
+    LineThickness 1.5
+  }
+  highlight {
+    BackgroundColor #FFFBEB
+    FontColor #92400E
+    FontStyle bold
+  }
+}
+@media (prefers-color-scheme: dark) {
+  yamlDiagram {
+    node {
+      BackgroundColor #042F2E
+      LineColor #2DD4BF
+      FontColor #CCFBF1
+      separator {
+        LineColor #115E59
+      }
+    }
+    arrow {
+      LineColor #2DD4BF
+    }
+    highlight {
+      BackgroundColor #451A03
+      FontColor #FEF3C7
+    }
+  }
+}
+</style>
+#highlight "trail" / "difficulty"
+#highlight "stages" / "1" / "warning"
+trail:
+  name: Ridge of Seven Lakes
+  length_km: 23.5
+  ascent_m: 1240
+  difficulty: demanding
+season:
+  from: June
+  to: September
+stages:
+  - name: Valley car park to first lake
+    hours: 2.5
+    water: spring at the bridge
+  - name: Over the saddle
+    hours: 3
+    warning: snowfields until mid-July
+  - name: Descent to the hut
+    hours: 1.5
+    hut: Alder Hut, 28 beds
+packing:
+  - map and compass
+  - two litres of water
+  - wind jacket
+@endyaml

@@ -1,0 +1,31 @@
+@startsalt
+title <size:16><b>Tidepool music player</b></size>
+{+
+  {* <&musical-note> Library | Playlists | Radio | <&cog> Settings }
+  {
+    {T
+      + <&folder> Library
+      ++ Artists
+      +++ The Night Ferries
+      +++ Juniper Hollow
+      ++ Albums
+      +++ Lanterns (2025)
+      +++ Low Tide Hymns
+      ++ <&heart> Favourites
+    } | {
+      <size:14><b><color:#0D9488>Low Tide Hymns</color></b></size>
+      <i>The Night Ferries · 9 songs · 38 min</i>
+      {#
+        # | Title             | Time
+        1 | Harbour lights    | 3:42
+        2 | Paper boats       | 4:05
+        3 | <b>Shell road</b> | 5:11
+        4 | Undertow          | 3:58
+      }
+    }
+  }
+  ..
+  { <&media-skip-backward> | <&media-play> | <&media-skip-forward> | <&shuffle> | Volume | ^High^ }
+  { "Search songs, artists, albums     " | [ <&magnifying-glass> Search ] }
+}
+@endsalt

@@ -1,0 +1,7 @@
+@startgantt
+Project starts 2026-12-01
+[Spike] lasts 5 days
+[Build] lasts 10 days
+[Build] starts at [Spike]'s end
+[Release] happens at [Build]'s end
+@endgantt

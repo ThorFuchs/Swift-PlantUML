@@ -1,0 +1,100 @@
+@startuml
+title <size:18><b>Platform 2 at rush hour</b></size>\n<size:12>Metro Line 4 · signalling timeline (seconds)</size>
+scale 30 as 100 pixels
+
+<style>
+root {
+  FontColor #334155
+  LineColor #64748B
+}
+title {
+  FontColor #4F46E5
+}
+timingDiagram {
+  robust {
+    LineColor #4F46E5
+    LineThickness 2
+  }
+  concise {
+    BackgroundColor #EEF2FF
+    LineColor #4F46E5
+  }
+  binary {
+    LineColor #0D9488
+    LineThickness 2
+  }
+  constraintArrow {
+    LineColor #F97362
+    FontColor #9F1239
+  }
+  highlight {
+    BackgroundColor #FFFBEB
+  }
+}
+@media (prefers-color-scheme: dark) {
+  root {
+    FontColor #E2E8F0
+    LineColor #94A3B8
+  }
+  title {
+    FontColor #818CF8
+  }
+  timingDiagram {
+    robust {
+      LineColor #818CF8
+    }
+    concise {
+      BackgroundColor #1E1B4B
+      LineColor #818CF8
+    }
+    binary {
+      LineColor #2DD4BF
+    }
+    constraintArrow {
+      LineColor #FDA4AF
+      FontColor #FFE4E6
+    }
+    highlight {
+      BackgroundColor #451A03
+    }
+  }
+}
+</style>
+
+concise "<&transfer> Train 418" as Train
+robust "<&signal> Signal P2" as Signal
+binary "<&lock-locked> Doors" as Doors
+concise "<&people> Platform" as Platform
+
+Signal has Red,Yellow,Green
+
+@0
+Train is "Approaching"
+Signal is Red
+Doors is low
+Platform is "Waiting: 140"
+
+@30
+Train is "Braking"
+Signal is Yellow
+
+@60
+Train is "Stopped"
+Doors is high
+Platform is "Boarding"
+
+@105
+Doors is low
+Platform is "Waiting: 12"
+
+@120
+Train is "Departing"
+Signal is Green
+
+@150
+Train is {-}
+Signal is Red
+
+Doors@60 <-> @105 : dwell 45 s
+highlight 60 to 105
+@enduml

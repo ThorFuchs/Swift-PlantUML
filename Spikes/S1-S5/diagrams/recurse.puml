@@ -1,0 +1,6 @@
+@startuml
+!function $f($x)
+!return $f($x + 1)
+!endfunction
+Alice -> Bob : $f(1)
+@enduml

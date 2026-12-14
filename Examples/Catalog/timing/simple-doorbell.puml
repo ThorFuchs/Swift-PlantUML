@@ -1,0 +1,15 @@
+@startuml
+title Smart doorbell
+robust "Button" as Button
+concise "Chime" as Chime
+@0
+Button is Released
+Chime is Silent
+@5
+Button is Pressed
+Chime is Ringing
+@7
+Button is Released
+@12
+Chime is Silent
+@enduml

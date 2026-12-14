@@ -1,0 +1,9 @@
+@startsalt
+{
+  Sign in to Notebook
+  Email    | "sam@example.org "
+  Password | "****            "
+  [X] Remember me
+  [Cancel] | [  Sign in  ]
+}
+@endsalt

@@ -1,0 +1,55 @@
+@startuml
+title City bike-share schema
+hide circle
+
+entity "rider" as Rider {
+  * rider_id : uuid <<PK>>
+  --
+  * email : text <<unique>>
+  name : text
+  joined_on : date
+}
+
+entity "membership" as Membership {
+  * membership_id : uuid <<PK>>
+  --
+  * rider_id : uuid <<FK>>
+  plan : text
+  valid_until : date
+}
+
+entity "station" as Station {
+  * station_id : int <<PK>>
+  --
+  * name : text
+  latitude : decimal
+  longitude : decimal
+  docks : int
+}
+
+entity "bike" as Bike {
+  * bike_id : int <<PK>>
+  --
+  * home_station_id : int <<FK>>
+  is_electric : bool
+  battery_pct : int
+}
+
+entity "trip" as Trip {
+  * trip_id : uuid <<PK>>
+  --
+  * rider_id : uuid <<FK>>
+  * bike_id : int <<FK>>
+  * start_station_id : int <<FK>>
+  end_station_id : int <<FK>>
+  started_at : timestamp
+  ended_at : timestamp
+}
+
+Rider ||--o| Membership
+Rider ||--o{ Trip : rides
+Bike ||--o{ Trip
+Station ||--o{ Trip : starts at
+Station |o--o{ Trip : ends at
+Station ||--o{ Bike : home of
+@enduml

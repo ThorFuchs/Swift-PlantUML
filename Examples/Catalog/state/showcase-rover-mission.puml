@@ -1,0 +1,116 @@
+@startuml
+title <size:18><b>Lunar rover operating modes</b></size>\n<size:12>Mission Selene-2 · flight software</size>
+hide empty description
+
+<style>
+root {
+  FontColor #334155
+  LineColor #64748B
+}
+title {
+  FontColor #4F46E5
+}
+stateDiagram {
+  state {
+    BackgroundColor #EEF2FF
+    LineColor #4F46E5
+    RoundCorner 14
+  }
+  arrow {
+    LineColor #64748B
+    FontColor #475569
+  }
+  note {
+    BackgroundColor #FFFBEB
+    LineColor #F59E0B
+  }
+}
+.safe {
+  BackgroundColor #FFF1EE
+  LineColor #F97362
+}
+.science {
+  BackgroundColor #F0FDFA
+  LineColor #0D9488
+}
+.night {
+  BackgroundColor #F5F3FF
+  LineColor #8B5CF6
+}
+@media (prefers-color-scheme: dark) {
+  root {
+    FontColor #E2E8F0
+    LineColor #94A3B8
+  }
+  title {
+    FontColor #818CF8
+  }
+  stateDiagram {
+    state {
+      BackgroundColor #1E1B4B
+      LineColor #818CF8
+    }
+    arrow {
+      LineColor #94A3B8
+      FontColor #CBD5E1
+    }
+    note {
+      BackgroundColor #451A03
+      LineColor #FCD34D
+    }
+  }
+  .safe {
+    BackgroundColor #4C0519
+    LineColor #FDA4AF
+  }
+  .science {
+    BackgroundColor #042F2E
+    LineColor #2DD4BF
+  }
+  .night {
+    BackgroundColor #2E1065
+    LineColor #C4B5FD
+  }
+}
+</style>
+
+state "<&power-standby> Commissioning" as Commissioning
+state "<&sun> Lunar day" as Day {
+  state "<&map> Drive" as Drive
+  state "<&beaker> Science stop" as Science <<science>> {
+    [*] --> Drill
+    Drill --> Spectro
+    Drill : collect regolith
+    Spectro : measure minerals
+    --
+    [*] --> Panorama
+    Panorama : 360° camera sweep
+  }
+  state "<&data-transfer-upload> Downlink" as Downlink
+  [*] --> Drive
+  Drive --> Science : target reached
+  Science --> Downlink : samples logged
+  Downlink --> Drive : next waypoint
+}
+state "<&moon> Lunar night" as Night <<night>> {
+  state "Heaters on" as Heaters
+  state "Hibernate" as Hibernate
+  [*] --> Heaters
+  Heaters --> Hibernate : battery < 60 %
+}
+state "<&warning> Safe mode" as Safe <<safe>>
+
+[*] --> Commissioning
+Commissioning --> Day : checkout passed
+Day --> Night : sunset in 2 h
+Night --> Day : solar panels > 40 W
+Day --> Safe : fault
+Night --> Safe : fault
+Safe --> Day : ground clears fault
+
+note right of Safe
+  Antenna points at Earth,
+  wheels locked, waiting
+  for commands.
+end note
+@enduml

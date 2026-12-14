@@ -1,0 +1,4 @@
+@startregex
+title Flight booking reference
+^(?<airline>[A-Z]{2})(?<number>\d{3,4})-(?<date>\d{2}[A-Z]{3})(?:/(?<class>[FJWY]))?$
+@endregex

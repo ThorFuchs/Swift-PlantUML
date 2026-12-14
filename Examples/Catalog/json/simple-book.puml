@@ -1,0 +1,8 @@
+@startjson
+{
+  "title": "The Lighthouse Keeper's Cat",
+  "pages": 212,
+  "inStock": true,
+  "formats": ["paperback", "e-book"]
+}
+@endjson

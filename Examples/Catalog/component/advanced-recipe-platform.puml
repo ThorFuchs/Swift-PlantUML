@@ -1,0 +1,42 @@
+@startuml
+title Recipe platform components
+!theme bluegray
+skinparam componentStyle uml2
+
+package "Clients" {
+  [Mobile app] as Mobile
+  [Web site] as Site
+}
+
+package "Services" {
+  component "API gateway" as Gateway
+  component "Recipe service" as Recipes
+  component "Search service" as Search
+  component "Meal planner" as Planner
+  interface "RecipeEvents" as Events
+}
+
+package "Storage" {
+  database "Recipes DB" as RecipesDB
+  database "Search index" as Index
+  storage "Photo bucket" as Photos
+}
+
+interface HTTPS
+Mobile --> HTTPS
+Site --> HTTPS
+HTTPS - Gateway
+Gateway --> Recipes : /recipes
+Gateway --> Search : /search
+Gateway --> Planner : /plans
+Recipes --> RecipesDB
+Recipes --> Photos : upload photos
+Recipes - Events
+Events )- Search : reindex
+Events )- Planner : refresh shopping lists
+Search --> Index
+note right of Planner
+  Builds a weekly shopping
+  list from chosen recipes
+end note
+@enduml

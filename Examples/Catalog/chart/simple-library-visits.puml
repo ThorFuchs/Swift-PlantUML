@@ -1,0 +1,6 @@
+@startchart
+title Library visits per month
+h-axis [Jan, Feb, Mar, Apr, May, Jun]
+v-axis 0 --> 1200
+bar "Visits" [640, 710, 880, 950, 1020, 1130] #6366F1
+@endchart

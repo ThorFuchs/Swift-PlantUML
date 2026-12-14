@@ -1,0 +1,29 @@
+name: Bug report
+description: Report a reproducible problem with Swift-PlantUML.
+labels: [bug]
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Include the diagram source, the PlantUMLOptions and Swift code, without confidential data.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Error or diagnostic
+      description: The PlantUMLError, including the PlantUMLDiagnostic line and column if any, or a screenshot of incorrect output.
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Package version, Xcode and Swift versions, OS version and device or simulator.
+    validations:
+      required: true
