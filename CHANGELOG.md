@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (0.1.0)
+## 0.1.0 (2026-12-14)
 
 - Requires macOS 15 and iOS 18 or later, the platform floor shared by every
   package in the engine portfolio.
