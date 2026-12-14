@@ -340,6 +340,9 @@ struct EngineTests {
             #expect(message.contains("longer than"), "\(message)")
         }
         #expect(start.duration(to: clock.now) < .seconds(8))
+        // Let the abandoned render finish, so it takes no core from this test's next render or
+        // from the tests that run after this one.
+        engine.waitForAbandonedRenders()
         // The engine continues with a fresh context; load it again outside the deadline.
         engine.prewarm()
         let drawing = try engine.svg("Alice -> Bob : after the timeout")

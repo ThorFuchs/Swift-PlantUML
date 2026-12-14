@@ -47,6 +47,8 @@ public final class PlantUMLEngine: @unchecked Sendable {
     private let slotLock = NSLock()
     /// Guarded by `slotLock`.
     private var slot = Slot()
+    /// Slots left behind by renders that missed their deadline. Guarded by `slotLock`.
+    private var abandoned: [Slot] = []
 
     /// The current slot.
     private var currentSlot: Slot {
@@ -59,7 +61,30 @@ public final class PlantUMLEngine: @unchecked Sendable {
     private func abandon(_ stale: Slot) {
         slotLock.lock()
         defer { slotLock.unlock() }
-        if slot === stale { slot = Slot() }
+        if slot === stale {
+            slot = Slot()
+            // Forget abandoned renders that have finished, so their contexts can be freed.
+            abandoned.removeAll { finished in
+                guard finished.lock.try() else { return false }
+                finished.lock.unlock()
+                return true
+            }
+            abandoned.append(stale)
+        }
+    }
+
+    /// Blocks until every render that missed its deadline has finished in the
+    /// background. Tests call this so an abandoned render doesn't take CPU time
+    /// from the renders that follow it.
+    func waitForAbandonedRenders() {
+        slotLock.lock()
+        let stale = abandoned
+        abandoned.removeAll()
+        slotLock.unlock()
+        for slot in stale {
+            slot.lock.lock()
+            slot.lock.unlock()
+        }
     }
 
     /// One render's claim on a slot, shared by the caller and the engine thread.
