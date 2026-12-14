@@ -1,0 +1,42 @@
+@startuml
+title Repair ticket at a bicycle workshop
+
+|Front desk|
+start
+:Customer drops off bike;
+:Write up ticket;
+|Mechanic|
+:Inspect bike;
+if (Parts in stock?) then (yes)
+else (no)
+  |Front desk|
+  :Order parts;
+  :Wait for delivery;
+  |Mechanic|
+endif
+fork
+  :Replace worn parts;
+fork again
+  :Clean and lubricate chain;
+end fork
+repeat
+  :Test ride around the block;
+  backward :Adjust brakes and gears;
+repeat while (Rides smoothly?) is (no) not (yes)
+note right
+  At most three rounds,
+  then ask the senior mechanic.
+end note
+|Front desk|
+:Call customer;
+switch (Payment)
+case (card)
+  :Take card payment;
+case (cash)
+  :Take cash;
+case (account)
+  :Add to club account;
+endswitch
+:Hand over bike;
+stop
+@enduml

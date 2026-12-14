@@ -1,0 +1,118 @@
+@startuml
+title <size:18><b>Release pipeline</b></size>\n<size:12>Lumen, an open-source image viewer</size>
+
+<style>
+root {
+  FontColor #334155
+  LineColor #64748B
+}
+title {
+  FontColor #4F46E5
+}
+activityDiagram {
+  activity {
+    BackgroundColor #EEF2FF
+    LineColor #4F46E5
+    RoundCorner 14
+    Padding 8
+  }
+  diamond {
+    BackgroundColor #FFFBEB
+    LineColor #F59E0B
+  }
+  arrow {
+    LineColor #64748B
+    FontColor #475569
+  }
+  partition {
+    LineColor #94A3B8
+    FontColor #4F46E5
+    RoundCorner 16
+  }
+  note {
+    BackgroundColor #F0FDFA
+    LineColor #0D9488
+  }
+  .done {
+    BackgroundColor #F0FDFA
+    LineColor #0D9488
+  }
+  .alert {
+    BackgroundColor #FFF1EE
+    LineColor #F97362
+  }
+}
+@media (prefers-color-scheme: dark) {
+  root {
+    FontColor #E2E8F0
+    LineColor #94A3B8
+  }
+  title {
+    FontColor #818CF8
+  }
+  activityDiagram {
+    activity {
+      BackgroundColor #1E1B4B
+      LineColor #818CF8
+    }
+    diamond {
+      BackgroundColor #451A03
+      LineColor #FCD34D
+    }
+    arrow {
+      LineColor #94A3B8
+      FontColor #CBD5E1
+    }
+    partition {
+      LineColor #64748B
+      FontColor #818CF8
+    }
+    note {
+      BackgroundColor #042F2E
+      LineColor #2DD4BF
+    }
+    .done {
+      BackgroundColor #042F2E
+      LineColor #2DD4BF
+    }
+    .alert {
+      BackgroundColor #4C0519
+      LineColor #FDA4AF
+    }
+  }
+}
+</style>
+
+start
+partition "Prepare" {
+  :<&tag> Maintainer tags v3.2.0;
+  :<&list> Generate changelog\nfrom merged pull requests;
+}
+partition "Verify" {
+  fork
+    :<&terminal> Unit tests\n(Linux, macOS, Windows);
+  fork again
+    :<&image> Golden-image tests\n1 200 reference pictures;
+  fork again
+    :<&shield> License and\ndependency audit;
+  end fork
+  if (All checks green?) then (yes)
+  else (no)
+    :<&warning> Open issue for the failure; <<alert>>
+    :Delete the tag;
+    stop
+  endif
+}
+partition "Publish" {
+  :<&box> Build installers;
+  :<&lock-locked> Sign with release key;
+  note right
+    The key lives on a
+    hardware token held by
+    two maintainers.
+  end note
+  :<&cloud-upload> Upload to mirrors;
+  :<&bullhorn> Announce on the project blog; <<done>>
+}
+stop
+@enduml

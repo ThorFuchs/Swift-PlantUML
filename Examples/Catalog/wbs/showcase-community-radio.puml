@@ -1,0 +1,93 @@
+@startwbs
+<style>
+wbsDiagram {
+  node {
+    BackgroundColor #EEF2FF
+    LineColor #4F46E5
+    FontColor #312E81
+    RoundCorner 12
+    Padding 8
+  }
+  :depth(0) {
+    BackgroundColor #4F46E5
+    FontColor #FFFFFF
+    FontSize 16
+    FontStyle bold
+  }
+  arrow {
+    LineColor #94A3B8
+  }
+  .studio {
+    BackgroundColor #F0FDFA
+    LineColor #0D9488
+    FontColor #134E4A
+  }
+  .shows {
+    BackgroundColor #FFF1EE
+    LineColor #F97362
+    FontColor #7F1D1D
+  }
+  .people {
+    BackgroundColor #FFFBEB
+    LineColor #F59E0B
+    FontColor #78350F
+  }
+  .license {
+    BackgroundColor #F5F3FF
+    LineColor #8B5CF6
+    FontColor #4C1D95
+  }
+}
+@media (prefers-color-scheme: dark) {
+  wbsDiagram {
+    node {
+      BackgroundColor #1E1B4B
+      LineColor #818CF8
+      FontColor #E0E7FF
+    }
+    :depth(0) {
+      BackgroundColor #818CF8
+      FontColor #1E1B4B
+    }
+    arrow {
+      LineColor #64748B
+    }
+    .studio {
+      BackgroundColor #042F2E
+      LineColor #2DD4BF
+      FontColor #CCFBF1
+    }
+    .shows {
+      BackgroundColor #4C0519
+      LineColor #FDA4AF
+      FontColor #FFE4E6
+    }
+    .people {
+      BackgroundColor #451A03
+      LineColor #FCD34D
+      FontColor #FEF3C7
+    }
+    .license {
+      BackgroundColor #2E1065
+      LineColor #C4B5FD
+      FontColor #EDE9FE
+    }
+  }
+}
+</style>
+* <&radio> Harbour FM\ncommunity radio launch
+** <&microphone> Studio <<studio>>
+*** Soundproof booth <<studio>>
+*** Mixing desk <<studio>>
+*** Streaming encoder <<studio>>
+** <&musical-note> Programme <<shows>>
+*** Morning show <<shows>>
+*** Local bands hour <<shows>>
+*** Fishing forecast <<shows>>
+** <&people> Volunteers <<people>>
+*** Presenter training <<people>>
+*** Rota for weekends <<people>>
+** <&document> Licence <<license>>
+*** Frequency application <<license>>
+*** Music royalties <<license>>
+@endwbs

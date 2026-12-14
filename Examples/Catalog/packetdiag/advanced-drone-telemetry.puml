@@ -1,0 +1,18 @@
+@startpacketdiag
+title Drone telemetry packet (v2)
+packetdiag {
+  colwidth = 32
+  node_height = 56
+  0-3: Version
+  4-7: Flags
+  8-15: Hop count
+  16-31: Sequence number
+  32-63: Timestamp (ms since boot)
+  64-79: Latitude (scaled)
+  80-95: Longitude (scaled)
+  96-111: Altitude (dm)
+  112-119: Battery %
+  120-127: Signal (dBm)
+  128-159: CRC-32
+}
+@endpacketdiag

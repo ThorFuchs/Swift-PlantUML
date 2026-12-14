@@ -1,0 +1,128 @@
+@startuml
+title <size:18><b>Home automation hub</b></size>\n<size:12>Firmware 4.1 · module map</size>
+skinparam componentStyle rectangle
+skinparam nodesep 40
+skinparam ranksep 55
+
+<style>
+root {
+  FontColor #334155
+  LineColor #64748B
+}
+title {
+  FontColor #4F46E5
+}
+componentDiagram {
+  component {
+    BackgroundColor #EEF2FF
+    LineColor #4F46E5
+    RoundCorner 12
+  }
+  rectangle, package, frame {
+    BackgroundColor transparent
+    LineColor #94A3B8
+    FontColor #475569
+    RoundCorner 16
+  }
+  interface {
+    BackgroundColor #FFFBEB
+    LineColor #F59E0B
+  }
+  database {
+    BackgroundColor #F0FDFA
+    LineColor #0D9488
+  }
+  arrow {
+    LineColor #64748B
+    FontColor #475569
+  }
+}
+.radio {
+  BackgroundColor #F0FDFA
+  LineColor #0D9488
+}
+.logic {
+  BackgroundColor #F5F3FF
+  LineColor #8B5CF6
+}
+.ui {
+  BackgroundColor #FFF1EE
+  LineColor #F97362
+}
+@media (prefers-color-scheme: dark) {
+  root {
+    FontColor #E2E8F0
+    LineColor #94A3B8
+  }
+  title {
+    FontColor #818CF8
+  }
+  componentDiagram {
+    component {
+      BackgroundColor #1E1B4B
+      LineColor #818CF8
+    }
+    rectangle, package, frame {
+      LineColor #64748B
+      FontColor #CBD5E1
+    }
+    interface {
+      BackgroundColor #451A03
+      LineColor #FCD34D
+    }
+    database {
+      BackgroundColor #042F2E
+      LineColor #2DD4BF
+    }
+    arrow {
+      LineColor #94A3B8
+      FontColor #CBD5E1
+    }
+  }
+  .radio {
+    BackgroundColor #042F2E
+    LineColor #2DD4BF
+  }
+  .logic {
+    BackgroundColor #2E1065
+    LineColor #C4B5FD
+  }
+  .ui {
+    BackgroundColor #4C0519
+    LineColor #FDA4AF
+  }
+}
+</style>
+
+frame "<&wifi> Radios" {
+  component "<&signal> Zigbee radio" as Zigbee <<radio>>
+  component "<&bluetooth> Bluetooth LE" as BLE <<radio>>
+  component "<&wifi> Wi-Fi" as WiFi <<radio>>
+}
+
+package "<&cog> Hub core" {
+  component "Device registry" as Registry
+  component "Event bus" as Bus
+  component "<&task> Automation engine" as Rules <<logic>>
+  component "Scene scheduler" as Scenes <<logic>>
+  database "Settings" as Settings
+}
+
+rectangle "<&monitor> Interfaces" {
+  component "<&phone> Mobile app bridge" as AppBridge <<ui>>
+  component "<&microphone> Voice assistant" as Voice <<ui>>
+  interface "Local REST API" as Rest
+}
+
+Zigbee --> Registry : pair devices
+BLE --> Registry
+WiFi --> Bus : sensor events
+Registry --> Bus
+Bus --> Rules : "motion, door, temperature"
+Rules --> Scenes : "evening scene"
+Scenes --> Bus : commands
+Rules --> Settings
+AppBridge --> Rest
+Voice --> Rest
+Rest --> Bus
+@enduml

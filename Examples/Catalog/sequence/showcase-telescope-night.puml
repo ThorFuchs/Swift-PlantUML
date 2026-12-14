@@ -1,0 +1,130 @@
+@startuml
+title <size:18><b>Booking a night on the hill telescope</b></size>\n<size:12>Observatory club · night planner</size>
+
+<style>
+root {
+  FontColor #334155
+  LineColor #64748B
+}
+title {
+  FontColor #4F46E5
+}
+sequenceDiagram {
+  participant, actor, database, queue {
+    BackgroundColor #EEF2FF
+    LineColor #4F46E5
+    FontColor #312E81
+    RoundCorner 12
+    Padding 6
+  }
+  lifeLine {
+    LineColor #A5B4FC
+    LineStyle 4-4
+  }
+  arrow {
+    LineColor #4F46E5
+    FontColor #334155
+  }
+  group {
+    BackgroundColor #F0FDFA
+    LineColor #0D9488
+    FontColor #0F766E
+  }
+  groupHeader {
+    FontColor #0F766E
+  }
+  note {
+    BackgroundColor #FFFBEB
+    LineColor #F59E0B
+    FontColor #78350F
+  }
+  separator {
+    BackgroundColor #FFF1EE
+    LineColor #F97362
+    FontColor #9F1239
+  }
+  reference {
+    BackgroundColor #F5F3FF
+    LineColor #8B5CF6
+  }
+}
+@media (prefers-color-scheme: dark) {
+  root {
+    FontColor #E2E8F0
+    LineColor #94A3B8
+  }
+  title {
+    FontColor #818CF8
+  }
+  sequenceDiagram {
+    participant, actor, database, queue {
+      BackgroundColor #1E1B4B
+      LineColor #818CF8
+      FontColor #E0E7FF
+    }
+    lifeLine {
+      LineColor #4338CA
+    }
+    arrow {
+      LineColor #818CF8
+      FontColor #E2E8F0
+    }
+    group {
+      BackgroundColor #042F2E
+      LineColor #2DD4BF
+      FontColor #99F6E4
+    }
+    groupHeader {
+      FontColor #99F6E4
+    }
+    note {
+      BackgroundColor #451A03
+      LineColor #FCD34D
+      FontColor #FEF3C7
+    }
+    separator {
+      BackgroundColor #4C0519
+      LineColor #FDA4AF
+      FontColor #FFE4E6
+    }
+    reference {
+      BackgroundColor #2E1065
+      LineColor #C4B5FD
+    }
+  }
+}
+</style>
+
+autonumber "<b>00"
+actor "<&person> Member" as Member
+participant "<&calendar> Night planner" as Planner
+participant "<&cloudy> Sky forecast" as Sky
+database "<&hard-drive> Bookings" as Bookings
+queue "<&envelope-closed> Reminders" as Reminders
+
+== Plan ==
+Member -> Planner : request night of 14 March
+activate Planner
+Planner -> Sky : cloud cover and moon phase
+Sky --> Planner : 10 % cloud · new moon
+group Check the dome
+  Planner -> Bookings : free slots on 14 March
+  Bookings --> Planner : 21:00–23:00, 01:00–03:00
+end
+Planner --> Member : two slots, seeing "excellent"
+deactivate Planner
+
+== Book ==
+Member -> Planner : take 01:00–03:00
+activate Planner
+Planner -> Bookings : hold slot for Member
+note right of Bookings
+  Holds expire after
+  <b>15 minutes</b>
+end note
+Planner ->> Reminders : remind at 00:15
+Planner --> Member : booked · bring warm gloves
+deactivate Planner
+
+ref over Member, Sky : If clouds roll in, the planner offers the next clear night
+@enduml

@@ -1,0 +1,31 @@
+@startnwdiag
+title School computer lab network
+nwdiag {
+  internet [shape = cloud];
+  internet -- firewall;
+
+  network uplink {
+    address = "10.0.0.0/30"
+    firewall [address = "10.0.0.1"];
+    core_switch [address = "10.0.0.2"];
+  }
+  network staff {
+    address = "10.10.0.0/24"
+    core_switch;
+    file_server [address = "10.10.0.5", shape = database, description = "File server"];
+    teacher_pc [address = "10.10.0.20", description = "Teacher PC"];
+  }
+  network students {
+    address = "10.20.0.0/23"
+    core_switch;
+    lab_pc_1 [address = "10.20.0.11", description = "Lab PC 1"];
+    lab_pc_2 [address = "10.20.0.12", description = "Lab PC 2"];
+    printer [address = "10.20.0.50"];
+  }
+  group {
+    description = "Backed up nightly";
+    file_server;
+    teacher_pc;
+  }
+}
+@endnwdiag

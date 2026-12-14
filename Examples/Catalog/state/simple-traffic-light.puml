@@ -1,0 +1,8 @@
+@startuml
+title Pedestrian crossing light
+[*] --> Red
+Red --> Green : timer 30 s
+Green --> Amber : timer 20 s
+Amber --> Red : timer 3 s
+Red --> Red : button pressed / shorten wait
+@enduml

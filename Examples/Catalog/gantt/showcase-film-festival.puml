@@ -1,0 +1,110 @@
+@startgantt
+<style>
+root {
+  FontColor #334155
+}
+title {
+  FontColor #4F46E5
+  FontSize 18
+}
+ganttDiagram {
+  task {
+    BackgroundColor #EEF2FF
+    LineColor #4F46E5
+    FontColor #334155
+  }
+  milestone {
+    BackgroundColor #F97362
+    LineColor #E11D48
+    FontColor #334155
+  }
+  separator {
+    BackgroundColor #F0FDFA
+    LineColor #0D9488
+    FontColor #0F766E
+    FontStyle bold
+  }
+  arrow {
+    LineColor #64748B
+  }
+  timeline {
+    BackgroundColor #FFFFFF
+    LineColor #E2E8F0
+    FontColor #475569
+  }
+  closed {
+    BackgroundColor #F8FAFC
+    FontColor #CBD5E1
+  }
+  today {
+    BackgroundColor #FCD34D
+  }
+}
+@media (prefers-color-scheme: dark) {
+  root {
+    FontColor #E2E8F0
+  }
+  title {
+    FontColor #818CF8
+  }
+  ganttDiagram {
+    task {
+      BackgroundColor #312E81
+      LineColor #818CF8
+      FontColor #E2E8F0
+    }
+    milestone {
+      BackgroundColor #FDA4AF
+      LineColor #FB7185
+      FontColor #E2E8F0
+    }
+    separator {
+      BackgroundColor #042F2E
+      LineColor #2DD4BF
+      FontColor #99F6E4
+    }
+    arrow {
+      LineColor #94A3B8
+    }
+    timeline {
+      BackgroundColor #0F172A
+      LineColor #334155
+      FontColor #CBD5E1
+    }
+    closed {
+      BackgroundColor #1E293B
+      FontColor #475569
+    }
+  }
+}
+</style>
+title Riverside short film festival
+printscale weekly
+Project starts 2026-06-01
+saturday are closed
+sunday are closed
+
+-- Programme --
+[Call for entries] as [Call] lasts 15 days
+[Jury screening] as [Jury] lasts 10 days
+[Jury] starts at [Call]'s end
+[Selection announced] happens at [Jury]'s end
+
+-- Venue --
+[Book the boathouse] as [Venue] lasts 5 days
+[Outdoor screen and sound] as [Screen] lasts 8 days
+[Screen] starts at [Venue]'s end
+[Volunteer training] as [Train] lasts 4 days
+[Train] starts 10 days after [Screen]'s end
+
+-- Audience --
+[Poster campaign] as [Poster] lasts 12 days
+[Poster] starts at [Jury]'s start
+[Ticket sales] as [Tickets] lasts 14 days
+[Tickets] starts at [Jury]'s end
+[Opening night] happens at [Tickets]'s end
+
+[Call] is 100% completed
+[Venue] is 100% completed
+today is 2026-06-29
+@endgantt

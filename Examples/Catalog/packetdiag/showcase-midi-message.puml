@@ -1,0 +1,34 @@
+@startpacketdiag
+<style>
+root {
+  FontColor #334155
+  LineColor #4F46E5
+}
+title {
+  FontColor #4F46E5
+}
+@media (prefers-color-scheme: dark) {
+  root {
+    FontColor #E2E8F0
+    LineColor #818CF8
+  }
+  title {
+    FontColor #818CF8
+  }
+}
+</style>
+title <size:18><b>Synth note-on message</b></size>\n<size:12>A compact 4-byte layout for a hobby synthesiser</size>
+packetdiag {
+  colwidth = 16
+  node_height = 64
+  0: S
+  1-3: Type
+  4-7: Channel
+  8: 0
+  9-15: Note number
+  16: 0
+  17-23: Velocity
+  24-27: Voice
+  28-31: Pan
+}
+@endpacketdiag

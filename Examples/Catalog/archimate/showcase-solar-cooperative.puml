@@ -1,0 +1,78 @@
+@startuml
+title <size:18><b>Neighbourhood solar co-operative</b></size>\n<size:12>ArchiMate view · palette fills</size>
+skinparam nodesep 30
+skinparam ranksep 50
+
+<style>
+root {
+  FontColor #334155
+  LineColor #64748B
+}
+title {
+  FontColor #4F46E5
+}
+archimate {
+  FontColor #1E293B
+  LineColor #64748B
+  RoundCorner 10
+}
+rectangle {
+  BackgroundColor transparent
+  LineColor #94A3B8
+  FontColor #4F46E5
+  RoundCorner 16
+}
+arrow {
+  LineColor #64748B
+  FontColor #475569
+}
+@media (prefers-color-scheme: dark) {
+  root {
+    FontColor #E2E8F0
+    LineColor #94A3B8
+  }
+  title {
+    FontColor #818CF8
+  }
+  rectangle {
+    LineColor #64748B
+    FontColor #A5B4FC
+  }
+  arrow {
+    LineColor #94A3B8
+    FontColor #CBD5E1
+  }
+}
+</style>
+
+rectangle "<&target> Why" as Why {
+  archimate #F5F3FF "Lower bills for members" as g1 <<motivation-goal>>
+  archimate #F5F3FF "Cut street emissions 30 %" as g2 <<motivation-goal>>
+}
+rectangle "<&people> Co-operative" as Coop {
+  archimate #FFF1EE "Member household" as member <<business-actor>>
+  archimate #FFF1EE "Share surplus energy" as share <<business-process>>
+  archimate #FFF1EE "Monthly statement" as statement <<business-service>>
+}
+rectangle "<&monitor> Platform" as Platform {
+  archimate #EEF2FF "Energy ledger" as ledger <<application-component>>
+  archimate #EEF2FF "Member portal" as portal <<application-component>>
+  archimate #EEF2FF "Matching service" as matching <<application-service>>
+}
+rectangle "<&bolt> Grid edge" as Edge {
+  archimate #F0FDFA "Rooftop panels" as panels <<technology-device>>
+  archimate #F0FDFA "Shared battery" as battery <<technology-device>>
+  archimate #F0FDFA "Smart meters" as meters <<technology-device>>
+}
+
+share ..> g1 : realises
+share ..> g2 : realises
+member --> share
+member --> statement
+portal --> statement : serves
+matching --> share : serves
+ledger --> matching : realises
+meters --> ledger : readings
+panels --> battery : charges
+battery --> meters
+@enduml

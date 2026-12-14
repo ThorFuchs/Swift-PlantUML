@@ -1,0 +1,10 @@
+@startuml
+title Backyard weather station
+component "Sensor board" as Sensors
+component "Logger" as Logger
+component "Dashboard" as Dashboard
+database "Readings" as Readings
+Sensors --> Logger : temperature, wind
+Logger --> Readings : every minute
+Dashboard --> Readings : query
+@enduml

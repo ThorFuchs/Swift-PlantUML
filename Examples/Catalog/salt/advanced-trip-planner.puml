@@ -1,0 +1,23 @@
+@startsalt
+title Trip planner: settings window
+{+
+  {* File | Edit | Trips | Help }
+  {/ <b>Itinerary | Budget | Packing | Sharing }
+  {
+    Trip name     | "Coastal rail loop        "
+    Start         | "2026-09-12" | End | "2026-09-20"
+    Travellers    | ^2 adults^
+    Pace          | ( ) Relaxed | (X) Balanced | ( ) Packed
+  }
+  ==
+  {#
+    Day | City        | Night stay      | Cost
+    1   | Port Ellis  | Harbour inn     | 95
+    2   | Saltmarsh   | Camping         | 30
+    3   | Greyhaven   | Old mill B&B    | 120
+  }
+  --
+  { [X] Prefer window seats | [ ] Avoid night trains }
+  { [ Export PDF ] | [ Cancel ] | [  Save trip  ] }
+}
+@endsalt

@@ -1,0 +1,8 @@
+@startpacketdiag
+packetdiag {
+  colwidth = 16
+  0-7: Version
+  8-15: Length
+  16-31: Sensor ID
+}
+@endpacketdiag

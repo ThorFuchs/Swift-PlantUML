@@ -1,0 +1,15 @@
+@startcreole
+= Pebble notes 3.4
+== What's new
+* **Offline sync**: notes edit without a connection
+* //Tags// can be nested: ""work/meetings""
+* Export to plain text
+== Fixed
+# Long titles no longer overlap the toolbar
+# Search keeps its scroll position
+== Compatibility
+|= Platform |= Minimum |= Status |
+| Desktop   | 2024.1   | Supported |
+| Tablet    | 5.0      | Supported |
+| Watch     | 2.2      | __Preview__ |
+@endcreole

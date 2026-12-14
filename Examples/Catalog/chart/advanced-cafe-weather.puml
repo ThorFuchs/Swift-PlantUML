@@ -1,0 +1,9 @@
+@startchart
+title Ice-cream café: sales and temperature
+h-axis "Week" [W1, W2, W3, W4, W5, W6, W7, W8]
+v-axis "Cones sold" 0 --> 1500 spacing 300
+v2-axis "Max temperature (°C)" 0 --> 40
+bar "Cones" [420, 510, 690, 980, 1240, 1310, 1050, 860] #0D9488
+line "Temperature" [18, 20, 23, 27, 31, 33, 29, 25] #F97362 v2
+legend left
+@endchart

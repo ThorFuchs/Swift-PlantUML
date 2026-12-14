@@ -1,0 +1,65 @@
+@startjson
+<style>
+jsonDiagram {
+  node {
+    BackgroundColor #EEF2FF
+    LineColor #4F46E5
+    FontColor #334155
+    RoundCorner 10
+    separator {
+      LineColor #C7D2FE
+    }
+  }
+  arrow {
+    LineColor #818CF8
+    LineThickness 1.5
+  }
+  highlight {
+    BackgroundColor #FFF1EE
+    FontColor #9F1239
+    FontStyle bold
+  }
+}
+@media (prefers-color-scheme: dark) {
+  jsonDiagram {
+    node {
+      BackgroundColor #1E1B4B
+      LineColor #818CF8
+      FontColor #E2E8F0
+      separator {
+        LineColor #3730A3
+      }
+    }
+    arrow {
+      LineColor #818CF8
+    }
+    highlight {
+      BackgroundColor #4C0519
+      FontColor #FFE4E6
+    }
+  }
+}
+</style>
+#highlight "player" / "level"
+#highlight "quests" / "1" / "status"
+{
+  "save": "Slot 2",
+  "playtime": "41 h 12 min",
+  "player": {
+    "name": "Wren",
+    "class": "Cartographer",
+    "level": 27,
+    "stats": { "health": 320, "stamina": 140, "luck": 9 }
+  },
+  "inventory": [
+    { "item": "Brass compass", "qty": 1 },
+    { "item": "Rope", "qty": 3 },
+    { "item": "Starfruit", "qty": 12 }
+  ],
+  "quests": [
+    { "name": "Map the salt flats", "status": "done" },
+    { "name": "Find the drowned bell", "status": "active" }
+  ],
+  "settings": { "music": 0.7, "subtitles": true }
+}
+@endjson

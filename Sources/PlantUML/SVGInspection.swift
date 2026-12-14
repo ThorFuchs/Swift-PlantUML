@@ -12,6 +12,9 @@ enum SVGInspection {
         case syntaxError(line: Int?, message: String)
         /// PlantUML's crash image, with the root cause it names.
         case crash(cause: String)
+        /// PlantUML's "Diagram not supported by this release" image, with the
+        /// `@start…` directive it names.
+        case unsupported(directive: String?)
     }
 
     /// The elements PlantUML writes. Links are removed by `host.js` before this check.
@@ -126,6 +129,11 @@ enum SVGInspection {
         /// PlantUML's error image starts with its version line, names the source
         /// line as `[From … (line N) ]`, and writes the message in red.
         func errorImage() -> Outcome? {
+            // Directives the release doesn't know draw a page that names the directive.
+            if texts.first?.text.trimmingCharacters(in: .whitespaces) == "Diagram not supported by this release of PlantUML" {
+                let directive = texts.first(where: { $0.text.trimmingCharacters(in: .whitespaces).hasPrefix("@start") })
+                return .unsupported(directive: directive.map { $0.text.trimmingCharacters(in: .whitespaces) })
+            }
             // The crash image starts "An error has occurred!" and names a root cause.
             if texts.first?.text.trimmingCharacters(in: .whitespaces) == "An error has occurred!",
                texts.contains(where: { $0.text.contains("has crashed") }) {

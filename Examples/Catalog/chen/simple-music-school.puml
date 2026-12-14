@@ -1,0 +1,15 @@
+@startchen
+title Music school
+entity STUDENT {
+  StudentID <<key>>
+  Name
+}
+entity INSTRUMENT {
+  Name <<key>>
+}
+relationship LEARNS {
+  Since
+}
+STUDENT -N- LEARNS
+LEARNS -M- INSTRUMENT
+@endchen

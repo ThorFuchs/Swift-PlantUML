@@ -90,6 +90,19 @@ for (const name of Object.keys(samples).reverse()) {
 }
 console.log('ok deterministic across engines and order');
 
+// PlantUML tries the factory that read the previous diagram first for sources of ten lines or more;
+// host.js resets that between renders, so an ambiguous sequence stays a sequence after a class diagram.
+const messages = (count) => Array.from({ length: count }, (_, i) => `Alice -> Bob : message ${i}`).join('\n');
+const reference = (await render(createEngine(), messages(10))).svg;
+assert.match(reference, /class="participant-lifeline"/);
+for (const before of [samples.class, '@startuml\n<style>\n@media dark {\n  class { BackgroundColor #1E1B4B }\n}\n</style>\nclass Foo\n@enduml']) {
+  const reused = createEngine();
+  await render(reused, before);
+  assert.equal((await render(reused, messages(10))).svg, reference, 'a sequence changed after a class diagram');
+  assert.match((await render(reused, messages(1000))).failure, /too large/, 'a tall sequence went to the graph layout');
+}
+console.log('ok later renders read diagrams like a fresh engine');
+
 // Errors come back as PlantUML's error image, naming the line.
 const syntax = await render(engine, '@startuml\nAlice -> Bob\nthis is not ->-> plantuml\n@enduml');
 assert.match(syntax.svg, /\[From [^<]*\(line 3\)/);
@@ -98,6 +111,24 @@ const include = await render(engine, '@startuml\n!include local.puml\n@enduml');
 assert.match(include.svg, /cannot include local\.puml/);
 const loop = await render(engine, '@startuml\n!while 1\n!endwhile\n@enduml');
 assert.match(loop.svg, /Infinite loop/);
+
+// What the engine returns for constructs it can't draw. Swift turns these into
+// parse errors (PlantUMLSource.unsupportedTypes, ownMarkerTypes and diagnose).
+for (const type of ['chronology', 'files', 'board', 'git', 'hcl', 'wire', 'flow', 'bpm', 'def', 'explain']) {
+  const result = await render(engine, `@start${type}\nA\n@end${type}`);
+  assert.match(result.svg, />Diagram not supported by this release of PlantUML</, `@start${type}`);
+  assert.match(result.svg, new RegExp(`>@start${type}<`), `@start${type}: directive named`);
+}
+for (const source of ['@startditaa\n+--+\n@endditaa', '@startuml\nnwdiag {\n  network lan {\n    a;\n  }\n}\n@enduml']) {
+  assert.match((await render(engine, source)).failure, /Unsupported diagram type/);
+}
+assert.match((await render(engine, '@startuml\npacketdiag {\n  0-15: Port\n}\n@enduml')).svg, /Assumed diagram type: sequence/);
+const rule = await render(engine, '@startcreole\nThe plan\n----\nThe result\n@endcreole');
+assert.match(rule.failure, /UnsupportedOperationException: .*UHorizontalLine/);
+assert.equal(typeof (await render(engine, '@startcreole\ntext\n  ----\ntext\n@endcreole')).svg, 'string');
+const media = await render(engine, '@startuml\n<style>\n@media dark {\n  class { BackgroundColor #1E1B4B }\n}\n</style>\nclass Foo\n@enduml');
+assert.match(media.failure, /IllegalArgumentException: null\/#1E1B4B/);
+console.log('ok unsupported types and crashes are recognizable');
 const large = await render(engine, '@startuml\nA -> B\n@enduml', { maximumDimension: 10 });
 assert.match(large.failure, /too large/);
 console.log('ok errors, includes, loops and limits');
@@ -106,3 +137,25 @@ console.log('ok errors, includes, loops and limits');
 const env = await render(engine, '@startuml\nAlice -> Bob : %date("yyyy") %getenv("HOME")\n@enduml');
 assert.match(env.svg, />2000\s*</);
 console.log('ok fixed date and empty environment');
+
+// Every example in the catalogue renders in light and dark mode without an error image.
+const catalogDirectory = path.join(root, 'Examples/Catalog');
+const catalog = JSON.parse(fs.readFileSync(path.join(catalogDirectory, 'catalog.json'), 'utf8'));
+let catalogRenders = 0;
+for (const type of catalog.types) {
+  for (const example of type.examples) {
+    const source = fs.readFileSync(path.join(catalogDirectory, example.file), 'utf8');
+    for (const dark of [false, true]) {
+      const result = await render(engine, source, { dark });
+      const name = `${example.file}${dark ? ' (dark)' : ''}`;
+      assert.equal(typeof result.svg, 'string', `${name}: ${result.failure}`);
+      assert.ok(!/\[From [^<]*\(line \d+\)|Syntax Error|not supported|not recognized/.test(result.svg), `${name}: error image`);
+      if (outputDirectory && !dark) {
+        fs.mkdirSync(path.join(outputDirectory, 'catalog'), { recursive: true });
+        fs.writeFileSync(path.join(outputDirectory, 'catalog', example.file.replace('/', '-').replace(/\.puml$/, '.svg')), result.svg);
+      }
+      catalogRenders++;
+    }
+  }
+}
+console.log(`ok ${catalogRenders} catalogue renders`);

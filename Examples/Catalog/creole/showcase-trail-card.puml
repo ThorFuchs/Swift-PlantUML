@@ -1,0 +1,18 @@
+@startcreole
+= <&map> <color:#0D9488>Lantern Ridge loop</color>
+<size:13>//A half-day walk above the lake, best at sunset//</size>
+
+|= <&clock> Time |= <&graph> Ascent |= <&map-marker> Distance |= <&star> Rating |
+| 3 h 40 min | 620 m | 11.2 km | <color:#F59E0B>★★★★☆</color> |
+
+== Route
+# Start at the ferry steps, follow the <b>red</b> waymarks
+# Climb through the chestnut wood to <b>Owl Rock</b> <&eye>
+# Ridge path to the lantern hut <:coffee:> for tea
+# Descend by the waterfall steps <&warning> <color:#F97362>slippery after rain</color>
+
+== Pack
+* <&droplet> Two litres of water
+* <&sun> Sun hat and <&moon> head torch
+* ""Map sheet 14, 1:25 000""
+@endcreole

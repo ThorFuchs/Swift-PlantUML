@@ -1,0 +1,40 @@
+@startuml
+title Washing machine controller
+
+
+[*] --> Idle
+Idle --> Running : start [door locked]
+
+state Running {
+  [*] --> Filling
+  Filling --> Washing : water level reached
+  Washing --> Rinsing : 40 min
+  Rinsing --> Spinning
+  Spinning --> [*]
+  state Washing {
+    [*] --> Agitate
+    Agitate --> Soak : 5 min
+    Soak --> Agitate : 2 min
+  }
+}
+
+Running --> Paused : pause
+Paused --> Running[H] : resume
+Running --> Done : cycle complete
+Running --> Fault : leak detected
+Fault --> Idle : technician reset
+Done --> Idle : door opened
+
+state Done {
+  [*] --> Unlocking
+  Unlocking : release door lock
+  --
+  [*] --> Chime
+  Chime : play tune
+}
+
+note right of Fault
+  Pump runs until the
+  drum is empty.
+end note
+@enduml

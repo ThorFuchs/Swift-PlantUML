@@ -38,7 +38,7 @@ jobs:
       - name: Check the bundled fonts
         run: Scripts/update-fonts.sh --check
       - name: Check JSON manifests
-        run: python3 -c 'import json, sys; [json.load(open(p, encoding="utf-8")) for p in sys.argv[1:]]' Upstream.json
+        run: python3 -c 'import json, sys; [json.load(open(p, encoding="utf-8")) for p in sys.argv[1:]]' Upstream.json Examples/Catalog/catalog.json
       - name: Upload engine renderings
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

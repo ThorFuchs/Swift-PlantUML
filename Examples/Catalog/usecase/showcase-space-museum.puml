@@ -1,0 +1,112 @@
+@startuml
+title <size:18><b>Space museum visits</b></size>\n<size:12>Ticketing and exhibits</size>
+left to right direction
+skinparam actorStyle awesome
+
+<style>
+root {
+  FontColor #334155
+  LineColor #64748B
+}
+title {
+  FontColor #4F46E5
+}
+usecaseDiagram {
+  actor {
+    BackgroundColor #EEF2FF
+    LineColor #4F46E5
+  }
+  usecase {
+    BackgroundColor #EEF2FF
+    LineColor #4F46E5
+  }
+  rectangle {
+    BackgroundColor transparent
+    LineColor #94A3B8
+    FontColor #4F46E5
+    RoundCorner 18
+  }
+  arrow {
+    LineColor #64748B
+    FontColor #475569
+  }
+}
+.visit {
+  BackgroundColor #F0FDFA
+  LineColor #0D9488
+}
+.staff {
+  BackgroundColor #FFF1EE
+  LineColor #F97362
+}
+.shared {
+  BackgroundColor #F5F3FF
+  LineColor #8B5CF6
+}
+@media (prefers-color-scheme: dark) {
+  root {
+    FontColor #E2E8F0
+    LineColor #94A3B8
+  }
+  title {
+    FontColor #818CF8
+  }
+  usecaseDiagram {
+    actor {
+      BackgroundColor #1E1B4B
+      LineColor #818CF8
+    }
+    usecase {
+      BackgroundColor #1E1B4B
+      LineColor #818CF8
+    }
+    rectangle {
+      LineColor #64748B
+      FontColor #818CF8
+    }
+    arrow {
+      LineColor #94A3B8
+      FontColor #CBD5E1
+    }
+  }
+  .visit {
+    BackgroundColor #042F2E
+    LineColor #2DD4BF
+  }
+  .staff {
+    BackgroundColor #4C0519
+    LineColor #FDA4AF
+  }
+  .shared {
+    BackgroundColor #2E1065
+    LineColor #C4B5FD
+  }
+}
+</style>
+
+actor Visitor
+actor "School group" as School
+actor Guide
+School -|> Visitor
+
+rectangle "<&globe> Museum services" {
+  usecase "<&cart> Buy timed ticket" as Ticket <<visit>>
+  usecase "<&headphones> Rent audio guide" as Audio <<visit>>
+  usecase "<&star> Book planetarium show" as Show <<visit>>
+  usecase "<&people> Reserve group tour" as Tour <<visit>>
+  usecase "<&credit-card> Pay" as Pay <<shared>>
+  usecase "<&calendar> Publish tour schedule" as Schedule <<staff>>
+  usecase "<&check> Check in group" as CheckIn <<staff>>
+}
+
+Visitor --> Ticket
+Visitor --> Audio
+Visitor --> Show
+School --> Tour
+Guide --> Schedule
+Guide --> CheckIn
+
+Ticket ..> Pay : <<include>>
+Tour ..> Pay : <<include>>
+Show .> Ticket : <<extend>>
+@enduml

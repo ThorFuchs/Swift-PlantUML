@@ -1,0 +1,12 @@
+@startchart
+title <b>Community solar garden: energy use</b>\n<size:12>kWh per month, 2026</size>
+h-axis "Month" [Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec]
+v-axis "Energy (kWh)" 0 --> 4000 spacing 1000 grid
+stackMode stacked
+bar "Used by homes" [900, 1000, 1300, 1600, 1800, 1900, 1950, 1850, 1500, 1200, 950, 850] #6366F1
+bar "Stored in battery" [100, 150, 300, 450, 600, 650, 700, 650, 450, 300, 150, 100] #2DD4BF
+bar "Sold to grid" [0, 50, 200, 450, 700, 850, 900, 800, 500, 200, 50, 0] #F59E0B
+line "Demand" [2600, 2400, 2100, 1800, 1600, 1500, 1550, 1600, 1750, 2000, 2350, 2650] #F97362
+annotation "Battery installed" at (Apr, 2600)
+legend bottom
+@endchart

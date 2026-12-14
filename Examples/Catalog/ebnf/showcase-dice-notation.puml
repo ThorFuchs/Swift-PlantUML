@@ -1,0 +1,31 @@
+@startebnf
+<style>
+element {
+  ebnf {
+    FontColor #334155
+    LineColor #4F46E5
+    BackgroundColor #EEF2FF
+  }
+}
+@media (prefers-color-scheme: dark) {
+  element {
+    ebnf {
+      FontColor #E2E8F0
+      LineColor #818CF8
+      BackgroundColor #1E1B4B
+    }
+  }
+}
+</style>
+title <size:18><b>Dice notation for tabletop games</b></size>
+(* Examples: 2d6+3, 4d6kh3, d20 adv *)
+roll = term, {("+" | "-"), term}, [advantage];
+term = dice | modifier;
+dice = [count], "d", sides, [keep];
+count = number;
+sides = number | "%";
+keep = ("kh" | "kl"), number;
+modifier = number;
+advantage = " ", ("adv" | "dis");
+number = ? digit 1-9 ?, {? digit 0-9 ?};
+@endebnf
