@@ -81,6 +81,23 @@ light value for the same element and property. Engine bugs like these, and
 the workarounds the example catalogue uses, are listed in
 [Documentation/KNOWN-UPSTREAM-ISSUES.md](Documentation/KNOWN-UPSTREAM-ISSUES.md).
 
+## Security and limits
+
+Includes, URLs, JSON loading and images are rejected with their line and column,
+links are removed, `%getenv` returns nothing and `%date` a fixed date, so a
+diagram can't reach outside itself or depend on the device. The SVG is checked
+to contain only drawing elements, and each render has a deadline.
+
+See the [security guide](Sources/PlantUML/PlantUML.docc/SecurityAndLimits.md)
+for the details and their limits, and report vulnerabilities privately as
+described in [SECURITY.md](SECURITY.md).
+
+## Documentation
+
+The DocC reference and guides are published on the [Swift Package
+Index](https://swiftpackageindex.com/ThorFuchs/Swift-PlantUML). Run
+`Scripts/build-docc.sh` to validate and build them locally.
+
 ## Related projects
 
 Swift-PlantUML is one engine of the Swift diagram family.
@@ -99,6 +116,13 @@ shows them side by side.
 | [Swift-AntV](https://github.com/ThorFuchs/Swift-AntV) | AntV G2 charts from JSON, drawn in JavaScriptCore. |
 | [Swift-VectorKit](https://github.com/ThorFuchs/Swift-VectorKit) | SVG to vector PDF and PNG without WebKit; the shared rendering core of the engines. |
 | [Swift-Diagram-Gallery](https://github.com/ThorFuchs/Swift-Diagram-Gallery) | A macOS demo app with every engine's examples side by side and a playground. |
+
+## Contributing and support
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, ask
+questions and report bugs as described in [SUPPORT.md](SUPPORT.md), and report
+vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Everyone
+taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
