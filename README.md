@@ -51,6 +51,21 @@ example is rendered by the tests, in light and dark mode.
 Add the product `PlantUML` to your target. SwiftPM downloads the prebuilt
 Graphviz and VectorKit bridges; no Rust or Java toolchain is needed.
 
+## Performance
+
+Release build on the GitHub Actions `xcode-27` macOS runner (Xcode 27.2), measured
+by `SWIFT_PLANTUML_BENCHMARK=1 swift test -c release --filter RenderBenchmark`
+(CI run of 2026-12-15 on `d551447`; absolute times vary with hardware and load):
+
+| Step | Time |
+| --- | --- |
+| First SVG (JavaScriptCore context, PlantUML evaluation, sequence diagram) | 1,662 ms |
+| `prewarm()` | 317 ms |
+| Warm SVG of 10 diagram types | 2,211 ms in total (72–368 ms each) |
+| PDF of a class diagram (Swift-VectorKit) | 7.9 ms |
+| Warm batch of 10 diagrams, SVG and PDF | 2,975 ms |
+| Cache hits for 10 diagrams | 1.2 ms |
+
 ## Requirements
 
 - Swift 6.4 tools and Xcode 27.2 or newer.
