@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- The fixed clock, seeded randomness, timers, the DOM, text measurement and
+  PNG sprites come from `runtime.js`, `dom.js` and `canvas.js` in
+  [Swift-DiagramKit](https://github.com/ThorFuchs/Swift-DiagramKit) 0.3.0
+  (`DiagramKitWeb`), shared with the other JavaScriptCore engines, instead of
+  this package's own copies in `prelude.js`, which only installs them. Timers
+  now run on a virtual clock that each render resets, and `fetch` and
+  `XMLHttpRequest` are removed from the context.
+- The SVG draws the same: inline `style` attributes are now written as
+  `white-space:pre` after an element's other attributes.
+  `ArtworkKey.currentRevision` is 2, so stored artwork is drawn again.
+- The Node engine test loads those scripts from the Swift-DiagramKit
+  checkout, or from the folder `DIAGRAMKIT_WEB` names.
+
 ## 0.1.0 (2026-12-14)
 
 - Requires macOS 15 and iOS 18 or later, the platform floor shared by every

@@ -31,7 +31,12 @@ jobs:
         run: |
           node --check Sources/PlantUML/Resources/prelude.js
           node --check Sources/PlantUML/Resources/host.js
+      - name: Fetch DiagramKitWeb's scripts
+        # The lowest Swift-DiagramKit version Package.swift accepts.
+        run: git clone --quiet --depth 1 --branch 0.3.0 https://github.com/ThorFuchs/Swift-DiagramKit.git "$RUNNER_TEMP/diagramkit"
       - name: Test the engine without code generation
+        env:
+          DIAGRAMKIT_WEB: ${{ runner.temp }}/diagramkit/Sources/DiagramKitWeb/Resources
         run: node Tests/Engine/engine-test.mjs "$RUNNER_TEMP/engine-svg"
       - name: Check the bundle against npm
         run: Scripts/update-upstream.sh --check
