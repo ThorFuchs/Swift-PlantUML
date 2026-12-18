@@ -47,7 +47,8 @@ The recommended design has no WebKit at all:
 ```
 PlantUML text
   └─ JSContext (any thread, behind a lock)
-       ├─ prelude.js: minimal DOM, timers drained by the host, seeded Math.random, fixed Date
+       ├─ dom.js (Swift-DiagramKit, DiagramKitWeb): the shared DOM, canvas text metrics, PNG sprites
+       ├─ prelude.js: timers drained by the host, seeded Math.random, fixed Date
        ├─ plantuml.js 1.2026.10 (unmodified)
        ├─ PLANTUML_VIZ    → Swift → Swift-GraphViz (graphviz-pure, Rust)  → dot SVG
        └─ measureText     → Swift → CoreText, with the bundled font

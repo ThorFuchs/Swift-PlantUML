@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import CoreGraphics
+import DiagramKitWeb
 import Foundation
 import GraphViz
 import JavaScriptCore
@@ -369,6 +370,12 @@ public final class PlantUMLEngine: @unchecked Sendable {
         context.setObject(measure, forKeyedSubscript: "__measureText" as NSString)
         context.setObject(graphviz, forKeyedSubscript: "__graphviz" as NSString)
         context.setObject(loadBundled, forKeyedSubscript: "__loadBundled" as NSString)
+        // DiagramKitWeb's shared DOM, measured with the bundled fonts through `__measureText` above.
+        do {
+            try WebDOM.install(in: context)
+        } catch {
+            throw PlantUMLError.engine("Loading dom.js: \(error)")
+        }
         for path in Self.scripts {
             guard Self.evaluate(path, in: context) else {
                 let reason = context.exception?.toString() ?? "the script is missing"

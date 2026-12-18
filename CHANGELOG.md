@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- The DOM, text measurement and PNG sprites come from `dom.js` in
+  [Swift-DiagramKit](https://github.com/ThorFuchs/Swift-DiagramKit) 0.3.0
+  (`DiagramKitWeb`), shared with the other JavaScriptCore engines, instead of
+  this package's own copy in `prelude.js`. The prelude keeps the fixed clock,
+  seeded randomness and timers.
+- The SVG draws the same: inline `style` attributes are now written as
+  `white-space:pre` after an element's other attributes.
+  `ArtworkKey.currentRevision` is 2, so stored artwork is drawn again.
+- The Node engine test loads `dom.js` from the Swift-DiagramKit checkout, or
+  from the file `DIAGRAMKIT_DOM` names.
+
 ## 0.1.0 (2026-12-14)
 
 - Requires macOS 15 and iOS 18 or later, the platform floor shared by every
