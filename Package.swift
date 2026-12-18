@@ -10,6 +10,7 @@ let package = Package(
         .library(name: "PlantUML", targets: ["PlantUML"]),
     ],
     dependencies: [
+        .package(url: "https://github.com/ThorFuchs/Swift-DiagramKit.git", from: "0.2.0"),
         .package(url: "https://github.com/ThorFuchs/Swift-GraphViz.git", from: "0.1.0"),
         .package(url: "https://github.com/ThorFuchs/Swift-VectorKit.git", from: "0.1.0"),
     ],
@@ -19,6 +20,7 @@ let package = Package(
             dependencies: [
                 .product(name: "GraphViz", package: "Swift-GraphViz"),
                 .product(name: "VectorKit", package: "Swift-VectorKit"),
+                .product(name: "DiagramKitWeb", package: "Swift-DiagramKit"),
             ],
             resources: [.copy("Resources/prelude.js"), .copy("Resources/host.js"), .copy("Resources/plantuml"), .copy("Resources/fonts")]
         ),
