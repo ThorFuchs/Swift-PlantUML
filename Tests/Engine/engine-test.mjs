@@ -11,10 +11,10 @@ import vm from 'node:vm';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const resources = path.join(root, 'Sources/PlantUML/Resources');
 const outputDirectory = process.argv[2];
-// DiagramKitWeb's dom.js loads before the prelude, as in PlantUMLEngine. DIAGRAMKIT_DOM names the file;
-// otherwise it is taken from the Swift-DiagramKit checkout that `swift package resolve` makes.
-const domScript = process.env.DIAGRAMKIT_DOM
-  ?? path.join(root, '.build/checkouts/Swift-DiagramKit/Sources/DiagramKitWeb/Resources/dom.js');
+// DiagramKitWeb's runtime.js, dom.js and canvas.js load before the prelude, as in PlantUMLEngine. DIAGRAMKIT_WEB
+// names their folder; otherwise it is the Swift-DiagramKit checkout that `swift package resolve` makes.
+const webScripts = process.env.DIAGRAMKIT_WEB
+  ?? path.join(root, '.build/checkouts/Swift-DiagramKit/Sources/DiagramKitWeb/Resources');
 
 function measureText(font, text) {
   const size = Number(/(\d+(?:\.\d+)?)px/.exec(font)?.[1] ?? 12);
@@ -31,7 +31,9 @@ function createEngine() {
     vm.runInContext(fs.readFileSync(path.join(resources, 'plantuml', name), 'utf8'), context, { filename: name });
     return true;
   };
-  vm.runInContext(fs.readFileSync(domScript, 'utf8'), context, { filename: 'dom.js' });
+  for (const script of ['runtime.js', 'dom.js', 'canvas.js']) {
+    vm.runInContext(fs.readFileSync(path.join(webScripts, script), 'utf8'), context, { filename: script });
+  }
   for (const script of ['prelude.js', 'plantuml/plantuml.js', 'host.js']) {
     vm.runInContext(fs.readFileSync(path.join(resources, script), 'utf8'), context, { filename: script });
   }
