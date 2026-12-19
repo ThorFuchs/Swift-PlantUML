@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-19)
 
 - The fixed clock, seeded randomness, timers, the DOM, text measurement and
   PNG sprites come from `runtime.js`, `dom.js` and `canvas.js` in
