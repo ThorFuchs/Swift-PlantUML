@@ -1,15 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 (2026-12-22)
 
 - Symbols that the Liberation fonts lack are drawn in PDF and PNG instead of
   empty boxes: ☑ and ☐ for JSON and YAML booleans, ★, ✓, ⇒, ∅ and other
-  arrows, mathematical signs and dingbats. They come from a bundled
-  subset of DejaVu Sans 2.37, which also measures them. `null` in JSON and YAML diagrams is
-  drawn as ∅. `ArtworkKey.currentRevision` is 3.
-
-## Unreleased
-
+  arrows, mathematical signs and dingbats. They come from a bundled subset of
+  DejaVu Sans 2.37, which also measures them. `null` in JSON and YAML diagrams
+  is drawn as ∅. `ArtworkKey.currentRevision` is 3.
 - The example catalogue grows from 72 to 98 diagrams. After its three tiers a
   type can list variations, entries without a `tier` key; 26 of them cover
   further syntax of the PlantUML documentation, all original.

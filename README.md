@@ -46,7 +46,7 @@ example is rendered by the tests, in light and dark mode.
 ## Installation
 
 ```swift
-.package(url: "https://github.com/ThorFuchs/Swift-PlantUML.git", from: "0.2.0"),
+.package(url: "https://github.com/ThorFuchs/Swift-PlantUML.git", from: "0.2.1"),
 ```
 
 Add the product `PlantUML` to your target. SwiftPM downloads the prebuilt
