@@ -7,7 +7,7 @@ Add the package, show a diagram, and export it.
 In `Package.swift`:
 
 ```
-.package(url: "https://github.com/ThorFuchs/Swift-PlantUML.git", from: "0.2.0"),
+.package(url: "https://github.com/ThorFuchs/Swift-PlantUML.git", from: "0.2.1"),
 ```
 
 Then add the product `PlantUML` to your target. Swift Package Manager also

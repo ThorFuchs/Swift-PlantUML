@@ -9,8 +9,8 @@ authors:
 repository-code: https://github.com/ThorFuchs/Swift-PlantUML
 url: https://swiftpackageindex.com/ThorFuchs/Swift-PlantUML
 license: Apache-2.0
-version: 0.2.0
-date-released: 2026-12-19
+version: 0.2.1
+date-released: 2026-12-22
 keywords:
   - swift
   - swiftui
