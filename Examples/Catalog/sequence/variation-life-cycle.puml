@@ -1,0 +1,16 @@
+@startuml
+title The lamp gets repaired
+actor Owner
+participant Desk
+[-> Desk : the door opens
+Owner -> Desk ++ #EEF2FF : My lamp flickers
+create participant Mechanic
+Desk -> Mechanic ++ #CCFBF1 : Please have a look
+Mechanic -> Mechanic : test the switch
+... two days later ...
+Mechanic --> Desk : New switch fitted
+destroy Mechanic
+Desk --> Owner -- : It works again
+||20||
+Owner ->] : walks home happily
+@enduml

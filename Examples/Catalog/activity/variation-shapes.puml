@@ -1,0 +1,24 @@
+@startuml
+title A weather balloon
+start
+:Fill the balloon;
+-[#0D9488,bold]-> helium in;
+:Radio check; <<output>>
+if (Signal?) then (none)
+  :Swap the battery; <<procedure>>
+else (clear)
+  :Release; <<continuous>>
+endif
+repeat
+  :Measure; <<input>>
+  :Keep the numbers; <<save>>
+repeat while (Still rising?) is (yes) not (burst)
+:Fall by parachute;
+fork
+  :Track by radio; <<load>>
+fork again
+  :Drive after it; <<task>>
+end fork
+:Found in a field;
+detach
+@enduml

@@ -1,0 +1,15 @@
+@startuml
+left to right direction
+hide empty members
+title Boats and their friends
+Animal <|-- Otter : extends
+Swimmer <|.. Otter : implements
+Boat *-- "1" Hull : is made of
+Harbour o-- "many" Boat : gathers
+Captain --> Boat : steers
+Captain ..> Weather : depends on
+Boat -- Rope : knows
+Boat }-- Oar : crow's foot
+Harbour +-- Pier : contains
+interface Swimmer
+@enduml

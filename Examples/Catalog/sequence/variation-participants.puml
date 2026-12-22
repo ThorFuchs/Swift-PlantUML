@@ -1,0 +1,20 @@
+@startuml
+hide footbox
+title Who is who in the pancake kitchen
+actor Guest order 1
+boundary Counter order 2
+control Chef order 3
+entity Batter order 4
+collections Plates order 5
+queue "Order rail" as Rail order 6
+database Recipes order 7
+participant Bell order 8
+Guest -> Counter : two with cherries
+Counter -> Rail : pin the slip
+Rail -> Chef : next one
+Chef -> Recipes : how much milk?
+Chef -> Batter : whisk
+Chef -> Plates : take two
+Chef -> Bell : ding
+Bell --> Guest : ready
+@enduml

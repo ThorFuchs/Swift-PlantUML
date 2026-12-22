@@ -1,0 +1,9 @@
+@startebnf
+title A chess move
+move = castle | (piece, [from], ["x"], square, [check]);
+castle = "O-O", ["-O"];
+piece = "K" | "Q" | "R" | "B" | "N";
+from = file | rank;
+square = file, rank;
+check = "+" | "#";
+@endebnf

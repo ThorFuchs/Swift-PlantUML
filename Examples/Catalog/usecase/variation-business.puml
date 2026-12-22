@@ -1,0 +1,21 @@
+@startuml
+left to right direction
+title A village fair
+actor/ Mayor
+actor/ "Stall holder" as Stall
+:Visitor: as V
+package "Before the fair" {
+  usecase/ "Approve the plan" as Plan
+  usecase/ "Rent a stall" as Rent
+}
+package "On the day" {
+  (Buy honey) as Honey
+  (Ride the carousel) as Ride
+}
+Mayor --> Plan
+Stall --> Rent
+Rent ..> Plan : <<include>>
+V --> Honey
+V --> Ride
+note right of Rent : Closes in March
+@enduml

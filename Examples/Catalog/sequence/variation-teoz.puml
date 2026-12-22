@@ -1,0 +1,15 @@
+@startuml
+!pragma teoz true
+title Relay race
+participant "Starter" as S
+participant "Ana" as A
+participant "Ben" as B
+participant "Clock" as C
+S -> A : Go!
+& C -> C : start the watch
+{run} A ->(20) B : hand over the baton
+{hand} B -> B : run the last lap
+B ->(30) C : cross the line
+{done} C --> S : 58.3 seconds
+{run} <-> {done} : both laps
+@enduml

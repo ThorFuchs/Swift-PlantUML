@@ -1,0 +1,25 @@
+@startuml
+title A bank of seeds
+class SeedBank {
+  .. storage ..
+  -jars : List<Jar>
+  #temperature : Double
+  == public ==
+  +deposit(seed)
+  +withdraw(kind) : Jar
+  __ shared __
+  {static} +main : SeedBank
+  ~cleanUp()
+}
+abstract class Jar {
+  +label : Text
+  {abstract} +open()
+}
+class Loan {
+  due : Date
+}
+class Gardener
+SeedBank "1" *-- "many" Jar
+Gardener "0..*" -- "0..*" Jar
+(Gardener, Jar) .. Loan
+@enduml

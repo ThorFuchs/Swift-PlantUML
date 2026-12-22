@@ -1,0 +1,15 @@
+@startwbs
+title A school play
+*[#EEF2FF] School play
+**[#CCFBF1] Script
+***(d1) Choose a story
+*** Cast the parts
+**[#FEF3C7] Stage
+***(d2) Build the forest
+***_ borrow lamps
+**[#FFE4DE] Evening
+*** Sell tickets
+***(d3) Dress rehearsal
+d1 .> d2
+d2 .> d3
+@endwbs

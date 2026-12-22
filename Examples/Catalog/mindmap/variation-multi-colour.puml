@@ -1,0 +1,16 @@
+@startmindmap
+title A birthday party
++[#EEF2FF] Party on Saturday
+++[#CCFBF1] Guests
++++_ twelve children
++++_ two grandmothers
+++[#FEF3C7] Food
++++ Cake with nine candles\nand too much icing
++++_ lemonade
+--[#FFE4DE] Games
+---_ treasure hunt
+---_ musical chairs
+--[#EDE9FE] Rain plan
+---_ puppet theatre
+---_ blanket fort
+@endmindmap

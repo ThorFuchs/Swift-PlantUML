@@ -1,0 +1,19 @@
+@startuml
+title Monday at school
+object Kowalska {
+  subject = "Maths"
+}
+object Okoye {
+  subject = "Biology"
+}
+object Pond {
+  type = "outdoor"
+}
+map Monday {
+  08.00 *-> Kowalska
+  10.00 *-> Okoye
+  12.00 => Lunch
+  13.00 *--> Pond
+}
+Okoye ..> Pond : takes the class
+@enduml

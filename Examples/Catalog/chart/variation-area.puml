@@ -1,0 +1,8 @@
+@startchart
+title Visitors of a lido
+h-axis "Week" [22, 24, 26, 28, 30, 32, 34, 36]
+v-axis "People" 0 --> 1600
+area "Adults" [210, 320, 450, 640, 820, 760, 430, 190] #4F46E5
+area "Children" [120, 180, 260, 520, 610, 580, 220, 80] #F59E0B
+legend right
+@endchart

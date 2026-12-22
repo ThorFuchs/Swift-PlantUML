@@ -1,0 +1,15 @@
+@startuml
+allowmixing
+title A garden robot and its settings
+class Robot {
+  +mow()
+  +charge()
+}
+json Settings {
+  "name": "Mossy",
+  "days": ["Mon", "Thu"],
+  "height": { "min": 3, "max": 6 },
+  "quiet": true
+}
+Robot --> Settings : reads at start
+@enduml

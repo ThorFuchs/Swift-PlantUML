@@ -54,6 +54,42 @@
             "custom autonumber"
           ],
           "darkSafe": true
+        },
+        {
+          "file": "sequence/variation-teoz.puml",
+          "title": "Overlapping messages: a relay race",
+          "summary": "The newer layout engine lets messages share a moment and arrive late.",
+          "features": [
+            "!pragma teoz",
+            "parallel messages with &",
+            "slanted arrows",
+            "duration arrows"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "sequence/variation-life-cycle.puml",
+          "title": "Life lines: a repair with helpers",
+          "summary": "Participants are created, wait, return and end.",
+          "features": [
+            "create and destroy",
+            "coloured life lines",
+            "delays",
+            "incoming and outgoing messages"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "sequence/variation-participants.puml",
+          "title": "Participant shapes: a pancake order",
+          "summary": "Eight kinds of participants, each with its own symbol.",
+          "features": [
+            "boundary, control, entity",
+            "database, collections, queue",
+            "order",
+            "footbox hidden"
+          ],
+          "darkSafe": true
         }
       ]
     },
@@ -102,6 +138,30 @@
             "@media dark",
             "orthogonal lines",
             "packages"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "class/variation-relations.puml",
+          "title": "Relations: every arrow of a class diagram",
+          "summary": "Inheritance, composition and their relatives with a word on each.",
+          "features": [
+            "all relation arrows",
+            "labels on both ends",
+            "direction left to right",
+            "nested class arrow"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "class/variation-map-and-visibility.puml",
+          "title": "Visibility and separators: a bank of seeds",
+          "summary": "Icons show who may use what, and lines divide a class into parts.",
+          "features": [
+            "visibility icons",
+            "separators with titles",
+            "static and abstract members",
+            "association class"
           ],
           "darkSafe": true
         }
@@ -153,6 +213,30 @@
             "@media dark"
           ],
           "darkSafe": true
+        },
+        {
+          "file": "activity/variation-swimlanes.puml",
+          "title": "Swimlanes: a parcel changes hands",
+          "summary": "Three coloured lanes with a way back when nobody is home.",
+          "features": [
+            "coloured lanes",
+            "while loop",
+            "connectors",
+            "notes"
+          ],
+          "darkSafe": false
+        },
+        {
+          "file": "activity/variation-shapes.puml",
+          "title": "Action shapes: signals and storage",
+          "summary": "Actions with other outlines show input, output and stored things.",
+          "features": [
+            "input and output shapes",
+            "save and load shapes",
+            "arrows with colour and text",
+            "detach"
+          ],
+          "darkSafe": true
         }
       ]
     },
@@ -198,6 +282,18 @@
             "stereotype styles",
             "OpenIconic icons",
             "@media dark"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "usecase/variation-business.puml",
+          "title": "Business use cases: a village fair",
+          "summary": "A slash marks people and goals of the business side.",
+          "features": [
+            "business actors",
+            "business use cases",
+            "packages",
+            "notes on links"
           ],
           "darkSafe": true
         }
@@ -248,6 +344,18 @@
             "@media dark"
           ],
           "darkSafe": true
+        },
+        {
+          "file": "component/variation-nested.puml",
+          "title": "Ports and nesting: a music player",
+          "summary": "Components with ports on their borders, one inside the other.",
+          "features": [
+            "portin and portout",
+            "nested components",
+            "provided and required interfaces",
+            "coloured links"
+          ],
+          "darkSafe": false
         }
       ]
     },
@@ -296,6 +404,18 @@
             "@media dark"
           ],
           "darkSafe": true
+        },
+        {
+          "file": "state/variation-fork-and-choice.puml",
+          "title": "Forks, choices and entry points: a rocket launch",
+          "summary": "Bars split the work, a diamond decides, and points lead inside.",
+          "features": [
+            "fork and join",
+            "choice",
+            "entry and exit points",
+            "coloured states"
+          ],
+          "darkSafe": false
         }
       ]
     },
@@ -345,6 +465,17 @@
             "@media dark"
           ],
           "darkSafe": true
+        },
+        {
+          "file": "deployment/variation-elements.puml",
+          "title": "Every element: a box of shapes",
+          "summary": "All the shapes that a deployment diagram offers.",
+          "features": [
+            "24 element kinds",
+            "hidden links",
+            "aliases"
+          ],
+          "darkSafe": true
         }
       ]
     },
@@ -390,6 +521,18 @@
             "maps",
             "dependencies",
             "@media dark"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "object/variation-map-links.puml",
+          "title": "Maps with links: a school timetable",
+          "summary": "Rows of a map point to other objects.",
+          "features": [
+            "map keys",
+            "links from a row",
+            "objects",
+            "associative arrays"
           ],
           "darkSafe": true
         }
@@ -486,6 +629,18 @@
             "@media dark"
           ],
           "darkSafe": true
+        },
+        {
+          "file": "mindmap/variation-multi-colour.puml",
+          "title": "Coloured branches: a birthday party",
+          "summary": "Every branch has a fill of its own, and one box holds two lines.",
+          "features": [
+            "inline colours",
+            "both sides",
+            "line breaks",
+            "arithmetic notation"
+          ],
+          "darkSafe": false
         }
       ]
     },
@@ -534,6 +689,18 @@
             "@media dark"
           ],
           "darkSafe": true
+        },
+        {
+          "file": "gantt/variation-resources.puml",
+          "title": "Resources: who paints the fence",
+          "summary": "Two people with their own load and days off.",
+          "features": [
+            "resources with percentages",
+            "days off per person",
+            "coloured tasks",
+            "resource footbox"
+          ],
+          "darkSafe": false
         }
       ]
     },
@@ -583,6 +750,18 @@
             "@media dark"
           ],
           "darkSafe": true
+        },
+        {
+          "file": "timing/variation-analog.puml",
+          "title": "Analog and binary: a kettle",
+          "summary": "A curve for the temperature above the switch.",
+          "features": [
+            "analog signal",
+            "binary signal",
+            "height in pixels",
+            "time constraint"
+          ],
+          "darkSafe": true
         }
       ]
     },
@@ -629,6 +808,18 @@
             "@media dark"
           ],
           "darkSafe": true
+        },
+        {
+          "file": "wbs/variation-arrows.puml",
+          "title": "Arrows between branches: a school play",
+          "summary": "Links across the tree show what waits for what.",
+          "features": [
+            "named nodes",
+            "arrows across branches",
+            "coloured nodes",
+            "boxless leaves"
+          ],
+          "darkSafe": false
         }
       ]
     },
@@ -674,6 +865,18 @@
             "#highlight",
             "@media dark",
             "separator style"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "json/variation-in-class.puml",
+          "title": "JSON inside a diagram: settings of a robot",
+          "summary": "A JSON block sits next to classes and links to them.",
+          "features": [
+            "allowmixing",
+            "json block",
+            "links to JSON",
+            "class next to data"
           ],
           "darkSafe": true
         }
@@ -771,6 +974,18 @@
             "colour"
           ],
           "darkSafe": true
+        },
+        {
+          "file": "salt/variation-tree-and-table.puml",
+          "title": "Tree and table: a photo archive",
+          "summary": "A folder tree on the left and a table with lines on the right.",
+          "features": [
+            "tree with {T",
+            "grid with {#",
+            "menu bar",
+            "drop-down and button"
+          ],
+          "darkSafe": true
         }
       ]
     },
@@ -818,6 +1033,18 @@
             "@media dark"
           ],
           "darkSafe": true
+        },
+        {
+          "file": "nwdiag/variation-group.puml",
+          "title": "Group on two networks: a ferry port",
+          "summary": "A coloured group holds the hosts that passengers meet.",
+          "features": [
+            "cloud outside the networks",
+            "coloured group",
+            "addresses per network",
+            "database shape"
+          ],
+          "darkSafe": false
         }
       ]
     },
@@ -910,6 +1137,42 @@
             "annotation",
             "legend",
             "palette colours"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "chart/variation-horizontal.puml",
+          "title": "Horizontal bars: favourite sandwiches",
+          "summary": "Bars from left to right with labels on the axis.",
+          "features": [
+            "horizontal orientation",
+            "bar labels",
+            "title",
+            "category axis"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "chart/variation-scatter.puml",
+          "title": "Scatter: shoe size and height",
+          "summary": "Points for two groups on two number axes.",
+          "features": [
+            "scatter series",
+            "numeric axes",
+            "legend",
+            "colours per series"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "chart/variation-area.puml",
+          "title": "Area: visitors of a lido",
+          "summary": "Two areas on top of each other over the summer weeks.",
+          "features": [
+            "area series",
+            "legend",
+            "stacking",
+            "category axis"
           ],
           "darkSafe": true
         }
@@ -1007,6 +1270,18 @@
             "comments"
           ],
           "darkSafe": true
+        },
+        {
+          "file": "ebnf/variation-grouping.puml",
+          "title": "Compact notation: a chess move",
+          "summary": "Several small rules drawn one under the other.",
+          "features": [
+            "several rules",
+            "grouped choices",
+            "optional parts",
+            "title"
+          ],
+          "darkSafe": true
         }
       ]
     },
@@ -1052,6 +1327,18 @@
             "title"
           ],
           "darkSafe": true
+        },
+        {
+          "file": "regex/variation-shelf-mark.puml",
+          "title": "Look and count: a library shelf mark",
+          "summary": "Fixed letters, counted digits and an optional volume.",
+          "features": [
+            "counted digits",
+            "optional group",
+            "escaped dots",
+            "character ranges"
+          ],
+          "darkSafe": true
         }
       ]
     },
@@ -1094,6 +1381,17 @@
             "single bits",
             "style block",
             "@media dark",
+            "node height"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "packetdiag/variation-beehive.puml",
+          "title": "Sixteen columns: a sensor in a beehive",
+          "summary": "Short rows make small fields easy to read.",
+          "features": [
+            "16-bit columns",
+            "single-bit flags",
             "node height"
           ],
           "darkSafe": true
@@ -1142,6 +1440,18 @@
             "emoji",
             "table",
             "sizes"
+          ],
+          "darkSafe": true
+        },
+        {
+          "file": "creole/variation-tree-and-lines.puml",
+          "title": "Trees, lines and symbols: a hiking plan",
+          "summary": "Text can branch, underline, strike and carry symbols.",
+          "features": [
+            "text tree",
+            "separators",
+            "OpenIconic icons",
+            "strike and wave"
           ],
           "darkSafe": true
         }
