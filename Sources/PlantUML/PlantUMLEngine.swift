@@ -10,7 +10,7 @@ import JavaScriptCore
 /// The engine runs the bundled PlantUML (its official JavaScript build) in one
 /// long-lived JavaScript context, without WebKit, a DOM, files or network
 /// access. Graph diagrams are laid out by Graphviz through Swift-GraphViz, and
-/// text is measured with CoreText in the bundled Liberation fonts. A lock
+/// text is measured with CoreText in the bundled fonts. A lock
 /// serializes calls, so one engine can be shared across tasks and threads.
 /// Each render reads its source as a fresh engine would: errors and the
 /// diagrams rendered before don't change its output.
@@ -317,7 +317,7 @@ public final class PlantUMLEngine: @unchecked Sendable {
         }
         if let failure = value["failure"] as? String { return .failure(failure) }
         guard let raw = value["svg"] as? String, !raw.isEmpty else { throw PlantUMLError.engine("No SVG in the result") }
-        let svg = SVGInspection.normalizeFonts(raw)
+        let svg = PlantUMLFonts.drawable(SVGInspection.normalizeFonts(raw))
         return .image(svg: svg, outcome: SVGInspection.inspect(svg))
     }
 

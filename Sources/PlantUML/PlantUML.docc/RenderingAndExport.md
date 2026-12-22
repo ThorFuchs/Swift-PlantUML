@@ -23,6 +23,8 @@ func drawings(of sources: [String]) async throws -> [PlantUMLSVG] {
 ``PlantUMLSVG/pdf(renderer:)`` and ``PlantUMLSVG/png(scale:renderer:)`` draw
 the SVG with Swift-VectorKit. They use the bundled Liberation fonts, the same
 fonts that measured the text for PlantUML's layout, so text fits its boxes.
+Symbols that Liberation lacks, such as ☑, ★ and ⇒, come from the bundled
+DejaVu Sans. PlantUML's sign for a JSON or YAML `null` is drawn as ∅.
 ``Artwork`` holds the same PDF, and ``Artwork/png(scale:)`` rasterizes it.
 
 The SVG names Liberation Sans and Liberation Mono. To show the SVG elsewhere

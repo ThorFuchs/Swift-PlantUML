@@ -25,8 +25,9 @@ public final class Artwork: @unchecked Sendable, Codable {
     /// The SVG is checked to contain only drawing elements without links or
     /// external references, but it isn't a general-purpose sanitized HTML
     /// fragment. Apply appropriate policies before embedding it elsewhere. Its
-    /// text uses Liberation Sans and Liberation Mono; other renderers need
-    /// those fonts installed to match the PDF.
+    /// text uses Liberation Sans and Liberation Mono, with DejaVu Sans for
+    /// symbols they lack; other renderers need those fonts installed to match
+    /// the PDF.
     public let svg: String
     /// The diagram's size in points, as laid out by PlantUML.
     public let size: CGSize

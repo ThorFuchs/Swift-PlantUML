@@ -22,5 +22,13 @@
       "LiberationMono-Regular.ttf": "395fa5ab8d40c8eba390ced528744ea75a7f69aabf3e68b6f925ca0e39a27370",
       "LiberationMono-Bold.ttf": "626655e94dd82f3f42549daf995c921b0915fa8ab1f4b839559e8892ea41d240"
     }
+  },
+  "symbolFonts": {
+    "name": "DejaVu Sans 2.37, symbols only",
+    "source": "Ubuntu 24.04 fonts-dejavu-core 2.37-8",
+    "license": "Bitstream-Vera AND LicenseRef-Arev",
+    "files": {
+      "DejaVuSans-Symbols.ttf": "85287f5e108d6edf1232e91365ee2cae049fec7465363b879cf5e639c4f73d17"
+    }
   }
 }

@@ -3,7 +3,7 @@ import Foundation
 import VectorKit
 
 extension PlantUMLSVG {
-    /// The VectorKit renderer with the bundled Liberation fonts, which measured the text.
+    /// The VectorKit renderer with the bundled fonts, which measured the text.
     ///
     /// - Throws: ``PlantUMLError/engine(_:)`` if the bundled fonts can't be loaded.
     public static func vectorRenderer() throws -> VectorRenderer {
