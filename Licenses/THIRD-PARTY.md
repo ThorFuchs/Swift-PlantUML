@@ -9,7 +9,8 @@ unmodified from the npm package `@plantuml/core` (the conversion of
 | Component | Version | Licence | Files |
 | --- | --- | --- | --- |
 | @plantuml/core (PlantUML compiled to JavaScript with TeaVM) | 1.2026.10 | MIT | `Resources/plantuml/plantuml.js`, `themes.js`, `openiconic.js`, `emoji.js` |
-| Liberation Sans and Liberation Mono | 2.1.5 | OFL-1.1 | `Resources/fonts/*.ttf` |
+| Liberation Sans and Liberation Mono | 2.1.5 | OFL-1.1 | `Resources/fonts/Liberation*.ttf` |
+| DejaVu Sans | 2.37 | Bitstream Vera and Arev font licences | `Resources/fonts/DejaVuSans-Symbols.ttf` |
 
 Graphviz is not bundled here. It comes with the package dependency
 Swift-GraphViz (graphviz-pure, EPL-2.0), and Swift-VectorKit draws PDF and
@@ -49,3 +50,13 @@ Tinos and Cousine. Copyright (c) 2012 Red Hat, Inc. with Reserved Font Name
 Liberation. Licensed under the SIL Open Font License, Version 1.1; the full
 licence is in [Liberation-Fonts-OFL.txt](Liberation-Fonts-OFL.txt). The files
 are unmodified from Ubuntu 24.04's `fonts-liberation` 1:2.1.5-3 package.
+
+## DejaVu Sans 2.37
+
+Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. Bitstream Vera is a
+trademark of Bitstream, Inc. DejaVu changes are in public domain. Glyphs
+imported from the Arev fonts are copyright (c) 2006 by Tavmjong Bah. The full
+licence is in [DejaVu-Fonts-LICENSE.txt](DejaVu-Fonts-LICENSE.txt). The file is
+a subset of `DejaVuSans.ttf` from Ubuntu 24.04's `fonts-dejavu-core` 2.37-8
+package, made by `Scripts/subset-symbols.py`: symbols only, without hinting,
+renamed to DejaVu Sans Symbols.

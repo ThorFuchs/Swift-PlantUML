@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
+import PDFKit
 import Testing
 @testable import PlantUML
 
@@ -368,6 +369,26 @@ struct EngineTests {
         let parsed = TextMeasurer.parse("italic bold 13px \"Helvetica Neue\", Arial")
         #expect(parsed.size == 13 && parsed.bold && parsed.italic)
         #expect(parsed.family == "Helvetica Neue")
+    }
+
+    @Test("Symbols missing from Liberation are measured in DejaVu Sans, as they are drawn")
+    func symbolMeasurement() {
+        // DejaVu Sans's advance widths of ★ and ☑, in 1/2048 em.
+        #expect(abs(TextMeasurer.metrics(of: "★", font: "normal 1000px sans-serif")[0] * 2.048 - 1836) < 1)
+        #expect(abs(TextMeasurer.metrics(of: "☑", font: "bold 1000px monospace")[0] * 2.048 - 1836) < 1)
+        let sum = TextMeasurer.metrics(of: "a", font: "normal 100px sans-serif")[0] + TextMeasurer.metrics(of: "★", font: "normal 100px sans-serif")[0]
+        #expect(abs(TextMeasurer.metrics(of: "a★", font: "normal 100px sans-serif")[0] - sum) < 0.5)
+        #expect(TextMeasurer.metrics(of: "␀", font: "normal 14px sans-serif") == TextMeasurer.metrics(of: "∅", font: "normal 14px sans-serif"))
+    }
+
+    @Test("Symbols are drawn, not shown as empty boxes")
+    func symbolsAreDrawn() throws {
+        let drawing = try engine.svg("@startjson\n{\"done\": true, \"open\": false, \"none\": null, \"stars\": \"★☆\"}\n@endjson")
+        #expect(!drawing.svg.contains("␀"))
+        let text = try #require(PDFDocument(data: drawing.pdf().data)?.string)
+        for symbol in ["☑", "☐", "∅", "★", "☆"] {
+            #expect(drawing.svg.contains(symbol) && text.contains(symbol), "\(symbol)")
+        }
     }
 
     @Test("Fonts resolve to the bundled families")

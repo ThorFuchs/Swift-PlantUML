@@ -22,4 +22,4 @@ anything not licensed MIT), review the diff including `Licenses/`, update
 `PlantUMLRenderer.plantUMLVersion`, run the Node engine test, and bump
 `ArtworkKey.currentRevision` if output can change. `--check` verifies the
 committed bundle against npm. `Scripts/update-fonts.sh` does the same for the
-Liberation fonts.
+Liberation fonts and the symbols from DejaVu Sans (needs `fonttools` 4.69.1).

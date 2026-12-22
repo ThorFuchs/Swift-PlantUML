@@ -3,15 +3,16 @@ import CoreText
 import Foundation
 import VectorKit
 
-/// The bundled Liberation fonts, which both measure text for PlantUML's layout
-/// and draw it in PDF and PNG, so text always fits the boxes drawn around it.
+/// The bundled fonts, which both measure text for PlantUML's layout and draw
+/// it in PDF and PNG, so text always fits the boxes drawn around it.
 ///
 /// Every family in a diagram resolves to Liberation Sans, except monospaced
 /// families, which resolve to Liberation Mono. The SVG names the resolved
-/// family, so other renderers draw the same font when it's installed.
+/// family, so other renderers draw the same font when it's installed. Symbols
+/// that Liberation lacks, such as ☑ and ★, come from DejaVu Sans.
 enum PlantUMLFonts {
     enum Face: Int, CaseIterable {
-        case sans, sansBold, sansItalic, sansBoldItalic, mono, monoBold
+        case sans, sansBold, sansItalic, sansBoldItalic, mono, monoBold, symbols
 
         var file: String {
             switch self {
@@ -21,6 +22,7 @@ enum PlantUMLFonts {
             case .sansBoldItalic: "LiberationSans-BoldItalic.ttf"
             case .mono: "LiberationMono-Regular.ttf"
             case .monoBold: "LiberationMono-Bold.ttf"
+            case .symbols: "DejaVuSans-Symbols.ttf"
             }
         }
     }
@@ -37,7 +39,8 @@ enum PlantUMLFonts {
     nonisolated(unsafe) static let descriptors: [CTFontDescriptor] = data.compactMap { CTFontManagerCreateFontDescriptorFromData($0 as CFData) }
 
     /// The VectorKit font set for PDF and PNG: Liberation Sans for `sans-serif`
-    /// and Liberation Mono for `monospace`.
+    /// and Liberation Mono for `monospace`. VectorKit draws characters missing
+    /// there in the font of the set that has them, the symbols of DejaVu Sans.
     static let vectorFonts: Result<VectorFontSet, PlantUMLError> = {
         guard data.count == Face.allCases.count else { return .failure(.engine("The bundled fonts are missing")) }
         do {
@@ -46,6 +49,11 @@ enum PlantUMLFonts {
             return .failure(.engine("The bundled fonts can't be loaded: \(error)"))
         }
     }()
+
+    /// PlantUML shows a JSON or YAML `null` as ␀, which no bundled font has; ∅ stands in for it.
+    static func drawable(_ text: String) -> String {
+        text.replacingOccurrences(of: "\u{2400}", with: "\u{2205}")
+    }
 
     /// Whether a CSS or Java font family name means a monospaced font.
     static func isMonospaced(_ family: String) -> Bool {
@@ -78,16 +86,39 @@ enum TextMeasurer {
 
     /// `[width, inkAscent, inkDescent, fontAscent, fontDescent]` of `text` in the CSS `font`, in points.
     static func metrics(of text: String, font css: String) -> [Double] {
+        let text = PlantUMLFonts.drawable(text)
         let font = self.font(for: css)
         let fontAscent = Double(CTFontGetAscent(font))
         let fontDescent = Double(CTFontGetDescent(font))
         guard !text.isEmpty else { return [0, 0, 0, fontAscent, fontDescent] }
-        let attributed = NSAttributedString(string: text, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): font])
-        let line = CTLineCreateWithAttributedString(attributed)
+        let line = CTLineCreateWithAttributedString(attributed(text, font: font))
         let width = CTLineGetTypographicBounds(line, nil, nil, nil)
         let ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
         let values = [width, Double(ink.maxY), Double(-ink.minY), fontAscent, fontDescent]
         return values.map { $0.isFinite ? $0 : 0 }
+    }
+
+    /// `text` in `font`, with the characters it lacks in DejaVu Sans, as VectorKit draws them.
+    /// Without this, CoreText would measure them in a font of the system.
+    private static func attributed(_ text: String, font: CTFont) -> NSAttributedString {
+        let key = NSAttributedString.Key(kCTFontAttributeName as String)
+        let result = NSMutableAttributedString(string: text, attributes: [key: font])
+        guard !has(text, font), PlantUMLFonts.descriptors.indices.contains(PlantUMLFonts.Face.symbols.rawValue) else { return result }
+        let symbols = CTFontCreateWithFontDescriptor(PlantUMLFonts.descriptors[PlantUMLFonts.Face.symbols.rawValue], CTFontGetSize(font), nil)
+        for index in text.indices {
+            let character = String(text[index])
+            if !has(character, font), has(character, symbols) {
+                result.addAttribute(key, value: symbols, range: NSRange(index...index, in: text))
+            }
+        }
+        return result
+    }
+
+    /// Whether `font` has a glyph for every character of `text`.
+    private static func has(_ text: String, _ font: CTFont) -> Bool {
+        let characters = Array(text.utf16)
+        var glyphs = [CGGlyph](repeating: 0, count: characters.count)
+        return CTFontGetGlyphsForCharacters(font, characters, &glyphs, characters.count)
     }
 
     /// The CoreText font for a CSS font shorthand such as `italic bold 14px sans-serif`, cached.

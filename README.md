@@ -77,7 +77,7 @@ by `SWIFT_PLANTUML_BENCHMARK=1 swift test -c release --filter RenderBenchmark`
 
 PlantUML's JavaScript build expects a browser. A small bundled script gives
 it the parts it uses: SVG elements, a serializer, text measurement backed by
-CoreText with the bundled Liberation fonts, and timers that the engine runs
+CoreText with the bundled fonts, and timers that the engine runs
 itself. Graphviz requests go to Swift-GraphViz. See
 [Documentation/ARCHITECTURE-PLAN.md](Documentation/ARCHITECTURE-PLAN.md) and
 [Documentation/SPIKE-RESULTS.md](Documentation/SPIKE-RESULTS.md).
@@ -143,6 +143,6 @@ taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 ## License
 
 Swift-PlantUML is licensed under [Apache-2.0](LICENSE). It bundles PlantUML
-(MIT) and the Liberation fonts (OFL-1.1); see [NOTICE](NOTICE) and
-[Licenses/THIRD-PARTY.md](Licenses/THIRD-PARTY.md). It isn't affiliated with
+(MIT), the Liberation fonts (OFL-1.1) and DejaVu Sans (Bitstream Vera
+licence); see [NOTICE](NOTICE) and [Licenses/THIRD-PARTY.md](Licenses/THIRD-PARTY.md). It isn't affiliated with
 the PlantUML project.
