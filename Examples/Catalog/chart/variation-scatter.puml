@@ -1,0 +1,8 @@
+@startchart
+title Shoe size and height
+h-axis "Shoe size" 34 --> 48
+v-axis "Height (cm)" 150 --> 200
+scatter "Choir" [(36, 158), (37, 163), (38, 161), (39, 168), (40, 172), (41, 170)] #0D9488
+scatter "Rowing club" [(41, 176), (42, 181), (43, 179), (44, 186), (45, 191), (46, 188)] #F97362
+legend right
+@endchart

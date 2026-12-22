@@ -1,0 +1,45 @@
+@startuml
+title Every element
+action "action" as e0
+agent "agent" as e1
+artifact "artifact" as e2
+boundary "boundary" as e3
+card "card" as e4
+circle "circle" as e5
+cloud "cloud" as e6
+collections "collections" as e7
+component "component" as e8
+control "control" as e9
+database "database" as e10
+entity "entity" as e11
+file "file" as e12
+folder "folder" as e13
+frame "frame" as e14
+rectangle "rectangle" as e15
+interface "interface" as e16
+label "label" as e17
+node "node" as e18
+storage "storage" as e19
+person "person" as e20
+process "process" as e21
+queue "queue" as e22
+stack "stack" as e23
+e0 -[hidden]d- e6
+e1 -[hidden]d- e7
+e2 -[hidden]d- e8
+e3 -[hidden]d- e9
+e4 -[hidden]d- e10
+e5 -[hidden]d- e11
+e6 -[hidden]d- e12
+e7 -[hidden]d- e13
+e8 -[hidden]d- e14
+e9 -[hidden]d- e15
+e10 -[hidden]d- e16
+e11 -[hidden]d- e17
+e12 -[hidden]d- e18
+e13 -[hidden]d- e19
+e14 -[hidden]d- e20
+e15 -[hidden]d- e21
+e16 -[hidden]d- e22
+e17 -[hidden]d- e23
+@enduml

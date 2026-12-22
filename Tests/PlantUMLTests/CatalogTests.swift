@@ -16,7 +16,7 @@ import Testing
         }
         struct Example: Decodable {
             let file: String
-            let tier: String
+            let tier: String?
             let title: String
             let summary: String
             let features: [String]
@@ -47,9 +47,10 @@ import Testing
         var listed: Set<String> = []
         for type in manifest.types {
             #expect(!type.title.isEmpty && !type.symbol.isEmpty && !type.summary.isEmpty, "\(type.id)")
-            #expect(type.examples.map(\.tier) == manifest.tiers, "\(type.id) has one example per tier, in order")
+            #expect(type.examples.prefix(manifest.tiers.count).map(\.tier) == manifest.tiers.map(Optional.some), "\(type.id) has one example per tier, in order")
+            #expect(type.examples.dropFirst(manifest.tiers.count).allSatisfy { $0.tier == nil }, "\(type.id) lists its variations after the tiers")
             for example in type.examples {
-                let name = "\(example.tier)-"
+                let name = "\(example.tier ?? "variation")-"
                 #expect(example.file.hasPrefix("\(type.id)/\(name)") && example.file.hasSuffix(".puml"), "\(example.file)")
                 #expect(!example.title.isEmpty && !example.summary.isEmpty, "\(example.file)")
                 #expect((2...6).contains(example.features.count), "\(example.file)")

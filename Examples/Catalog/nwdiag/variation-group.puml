@@ -1,0 +1,25 @@
+@startnwdiag
+title A ferry port
+nwdiag {
+  internet [shape = cloud];
+  internet -- gateway;
+  network quay {
+    address = "10.0.1.0/24";
+    gateway [address = ".1"];
+    tickets [address = ".10"];
+    gates [address = ".11"];
+  }
+  network office {
+    address = "10.0.2.0/24";
+    tickets [address = ".10"];
+    timetable [address = ".20", shape = database];
+    radio [address = ".30"];
+  }
+  group {
+    color = "#CCFBF1";
+    description = "Boarding";
+    tickets;
+    gates;
+  }
+}
+@endnwdiag

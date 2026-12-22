@@ -1,0 +1,26 @@
+@startuml
+title A parcel changes hands
+|#EEF2FF|Shop|
+start
+:Pack the parcel;
+:Print the label;
+|#CCFBF1|Courier|
+:Pick it up;
+while (Anyone home?) is (no)
+  :Leave a card;
+  :Try next day;
+endwhile (yes)
+|#FFE4DE|Customer|
+:Sign on glass;
+note right: Fingers are fine
+if (Does it fit?) then (yes)
+  :Keep it;
+  stop
+else (no)
+  |Courier|
+  :Take it back;
+  |Shop|
+  :Refund;
+  stop
+endif
+@enduml

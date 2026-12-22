@@ -1,0 +1,16 @@
+@startuml
+rectangle plan [
+<size:18><b>Three days in the hills</b></size>
+----
+Route
+|_ Day one: <b>lake path</b>
+  |_ lunch at the mill
+  |_ swim, if warm
+|_ Day two: <color:#0D9488>ridge</color>
+|_ Day three: --by bus-- on foot
+====
+<&map> 41 km   <&clock> 13 h   <&sun> bring a hat
+....
+Boots ~~tested~~, tent __patched__
+]
+@enduml

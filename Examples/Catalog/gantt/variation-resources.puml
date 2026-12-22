@@ -1,0 +1,16 @@
+@startgantt
+title Who paints the fence
+Project starts 2026-05-04
+saturday are closed
+sunday are closed
+{Mia} is off on 2026-05-07
+[Sand the wood] on {Mia} requires 3 days
+[Sand the wood] is colored in #EEF2FF/#4F46E5
+[First coat] on {Mia:50%} {Leo} requires 4 days
+[First coat] starts at [Sand the wood]'s end
+[First coat] is colored in #CCFBF1/#0D9488
+[Second coat] on {Leo} requires 3 days
+[Second coat] starts at [First coat]'s end
+[Second coat] is colored in #FFE4DE/#F97362
+[Garden party] happens at [Second coat]'s end
+@endgantt

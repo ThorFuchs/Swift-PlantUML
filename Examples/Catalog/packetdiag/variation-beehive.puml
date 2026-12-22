@@ -1,0 +1,16 @@
+@startpacketdiag
+title A sensor in a beehive
+packetdiag {
+  colwidth = 16
+  node_height = 44
+  0-3: Kind
+  4-7: Hive
+  8: Lid
+  9: Swarm
+  10-15: Spare
+  16-31: Weight in grams
+  32-39: Warmth
+  40-47: Damp
+  48-63: Buzz level
+}
+@endpacketdiag

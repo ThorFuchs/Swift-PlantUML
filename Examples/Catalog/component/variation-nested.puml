@@ -1,0 +1,20 @@
+@startuml
+title Inside a music player
+component Player #EEF2FF {
+  portin "file" as fin
+  portout "sound" as sout
+  component Decoder
+  component Mixer
+  component Equaliser
+  fin --> Decoder
+  Decoder --> Equaliser : samples
+  Equaliser --> Mixer
+  Mixer --> sout
+}
+database Library
+component Speaker
+Library -[#0D9488,thickness=2]-> fin
+sout -[#F97362,thickness=2]-> Speaker
+interface Remote
+Remote - Player
+@enduml

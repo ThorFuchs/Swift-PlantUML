@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The example catalogue grows from 72 to 98 diagrams. After its three tiers a
+  type can list variations, entries without a `tier` key; 26 of them cover
+  further syntax of the PlantUML documentation, all original.
+
 ## 0.2.0 (2026-12-19)
 
 - The fixed clock, seeded randomness, timers, the DOM, text measurement and

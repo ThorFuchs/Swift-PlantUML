@@ -39,7 +39,8 @@ let svg = try PlantUMLEngine.shared.svg("A -> B").svg // any thread
 
 [Examples/Catalog](Examples/Catalog) holds the official example catalogue:
 24 diagram types, from sequence and class diagrams to charts, Chen ER, EBNF and
-packet diagrams, each with a simple, an advanced and a showcase example. Every
+packet diagrams, each with a simple, an advanced and a showcase example, and 26
+variations such as swimlanes, scatter charts and overlapping messages. Every
 example is rendered by the tests, in light and dark mode.
 
 ## Installation

@@ -1,0 +1,23 @@
+@startuml
+title A model rocket launch
+state split <<fork>>
+state meet <<join>>
+state go <<choice>>
+[*] --> split
+split --> Fuelling
+split --> Weather
+Fuelling --> meet
+Weather --> meet
+meet --> go
+go --> Flight : wind below 5
+go --> Waiting : too windy
+Waiting --> go : one hour later
+state Flight #CCFBF1 {
+  state ignite <<entryPoint>>
+  state land <<exitPoint>>
+  ignite --> Rising
+  Rising --> Falling : top reached
+  Falling --> land
+}
+land --> [*]
+@enduml

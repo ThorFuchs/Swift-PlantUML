@@ -1,0 +1,28 @@
+@startuml
+title A kettle boils
+scale 20 as 40 pixels
+analog "Water" between 0 and 100 as T
+concise "Person" as P
+binary "Switch" as S
+T ticks num on multiple 25
+T is 100 pixels height
+@0
+T is 15
+S is low
+P is reading
+@20
+S is high
+P is waiting
+@60
+T is 15
+@200
+T is 98
+S is low
+P is pouring
+@260
+T is 82
+P is drinking
+@320
+T is 60
+@20 <-> @200 : three minutes
+@enduml

@@ -1,0 +1,7 @@
+@startchart
+title Favourite sandwiches
+h-axis "Votes" 0 --> 50
+v-axis [Cheese, Egg, Hummus, Tomato, Jam]
+bar "Votes" [44, 21, 33, 27, 12] #4F46E5
+orientation horizontal
+@endchart
