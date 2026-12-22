@@ -374,7 +374,7 @@ struct EngineTests {
     @Test("Symbols missing from Liberation are measured in DejaVu Sans, as they are drawn")
     func symbolMeasurement() {
         // DejaVu Sans's advance widths of ★ and ☑, in 1/2048 em.
-        #expect(abs(TextMeasurer.metrics(of: "★", font: "normal 2048px sans-serif")[0] - 1836) < 1)
+        #expect(abs(TextMeasurer.metrics(of: "★", font: "normal 1000px sans-serif")[0] * 2.048 - 1836) < 1)
         #expect(abs(TextMeasurer.metrics(of: "☑", font: "bold 1000px monospace")[0] * 2.048 - 1836) < 1)
         let sum = TextMeasurer.metrics(of: "a", font: "normal 100px sans-serif")[0] + TextMeasurer.metrics(of: "★", font: "normal 100px sans-serif")[0]
         #expect(abs(TextMeasurer.metrics(of: "a★", font: "normal 100px sans-serif")[0] - sum) < 0.5)
