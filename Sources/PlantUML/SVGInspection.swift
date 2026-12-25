@@ -41,9 +41,9 @@ enum SVGInspection {
         return .success(.drawing(width: width, height: height))
     }
 
-    /// Rewrites every `font-family` to the bundled family it resolves to, so
+    /// Rewrites every `font-family` to the family it resolves to, so
     /// measurement and drawing use the same font.
-    static func normalizeFonts(_ svg: String) -> String {
+    static func normalizeFonts(_ svg: String, handwriting: Bool = false) -> String {
         let pattern = try! NSRegularExpression(pattern: #"font-family="([^"]*)""#)
         var result = ""
         var last = svg.startIndex
@@ -51,7 +51,7 @@ enum SVGInspection {
             guard let whole = Range(match.range, in: svg), let value = Range(match.range(at: 1), in: svg) else { continue }
             result += svg[last..<whole.lowerBound]
             let family = String(svg[value]).replacingOccurrences(of: "&quot;", with: "")
-            result += #"font-family="\#(PlantUMLFonts.resolvedFamily(family))""#
+            result += #"font-family="\#(PlantUMLFonts.resolvedFamily(family, handwriting: handwriting))""#
             last = whole.upperBound
         }
         result += svg[last...]

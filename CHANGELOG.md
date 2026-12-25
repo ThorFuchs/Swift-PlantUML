@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- `PlantUMLOptions.look = .notebook` draws diagrams as in a notebook: wavering lines
+  and hatched areas on the same layout, with text in the system's handwriting
+  font, Noteworthy instead of Liberation Sans. The lines come from
+  rough.js in Swift-DiagramKit (`WebNotebook`). The default, `.normal`, draws
+  as before, with the same SVG, IDs and cache keys.
+
 ## 0.2.1 (2026-12-22)
 
 - Symbols that the Liberation fonts lack are drawn in PDF and PNG instead of

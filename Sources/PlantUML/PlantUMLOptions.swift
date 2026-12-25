@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import CryptoKit
+import DiagramKitWeb
 import Foundation
 
 /// Options that control how a diagram is rendered.
@@ -24,6 +25,24 @@ public struct PlantUMLOptions: Hashable, Sendable, Codable {
     /// starts with a letter; see ``isValidIDPrefix(_:)``. The derived prefix is
     /// `plantuml-` followed by 16 hexadecimal digits and `-`.
     public var idPrefix: String?
+    /// Whether lines and areas are exact or drawn as in a notebook. Defaults to `.normal`.
+    ///
+    /// The notebook look draws wavering lines and hatched areas on the same
+    /// layout, in the system's handwriting font, Noteworthy, instead of the
+    /// bundled one; monospaced text
+    /// stays monospaced. Areas stay plain where hatching would harm reading, such as
+    /// under light text.
+    public var look: DiagramLook {
+        get { storedLook ?? .normal }
+        set { storedLook = newValue == .normal ? nil : newValue }
+    }
+    /// Nil for the normal look, so options encoded without a look still decode.
+    private var storedLook: DiagramLook?
+
+    private enum CodingKeys: String, CodingKey {
+        case dark, idPrefix
+        case storedLook = "look"
+    }
 
     /// The largest width or height of a drawing, in points.
     ///
@@ -53,7 +72,9 @@ public struct PlantUMLOptions: Hashable, Sendable, Codable {
     }
 
     /// The options without the ID prefix, in a stable textual form.
-    var digest: String { "v1|dark=\(dark)" }
+    var digest: String {
+        "v1|dark=\(dark)" + (look == .notebook ? "|look=notebook.\(WebNotebook.version)" : "")
+    }
 
     /// The ID prefix for a render of `source`: the explicit one, or one derived from the source and options.
     func resolvedIDPrefix(for source: Data) throws -> String {

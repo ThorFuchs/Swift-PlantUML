@@ -43,11 +43,20 @@ public final class PlantUMLEngine: @unchecked Sendable {
         let lock = NSLock()
         /// Guarded by `lock`.
         var context: JSContext?
+        /// Whether text is measured and drawn in the system's handwriting font.
+        let handwriting: Bool
+
+        init(handwriting: Bool) { self.handwriting = handwriting }
     }
 
     private let slotLock = NSLock()
     /// Guarded by `slotLock`.
-    private var slot = Slot()
+    private var slot: Slot
+    /// Whether this engine lays diagrams out in the system's handwriting font.
+    private let handwriting: Bool
+    /// Lays out diagrams with the notebook look, in a context of its own,
+    /// because PlantUML keeps what it measured. Guarded by `slotLock`.
+    private var notebookEngine: PlantUMLEngine?
     /// Slots left behind by renders that missed their deadline. Guarded by `slotLock`.
     private var abandoned: [Slot] = []
 
@@ -63,7 +72,7 @@ public final class PlantUMLEngine: @unchecked Sendable {
         slotLock.lock()
         defer { slotLock.unlock() }
         if slot === stale {
-            slot = Slot()
+            slot = Slot(handwriting: handwriting)
             // Forget abandoned renders that have finished, so their contexts can be freed.
             abandoned.removeAll { finished in
                 guard finished.lock.try() else { return false }
@@ -156,8 +165,25 @@ public final class PlantUMLEngine: @unchecked Sendable {
 
     /// Creates an engine with its own JavaScript context, created on first use.
     /// - Parameter timeout: How long one render may take; ``defaultTimeout`` by default.
-    public init(timeout: Duration = PlantUMLEngine.defaultTimeout) {
+    public convenience init(timeout: Duration = PlantUMLEngine.defaultTimeout) {
+        self.init(timeout: timeout, handwriting: false)
+    }
+
+    private init(timeout: Duration, handwriting: Bool) {
         self.timeout = timeout
+        self.handwriting = handwriting
+        slot = Slot(handwriting: handwriting)
+    }
+
+    /// The engine that lays out diagrams with `look`, created on first use.
+    private func engine(for look: DiagramLook) -> PlantUMLEngine {
+        guard look == .notebook, !handwriting, PlantUMLFonts.notebookVectorFonts != nil else { return self }
+        slotLock.lock()
+        defer { slotLock.unlock() }
+        if let notebookEngine { return notebookEngine }
+        let engine = PlantUMLEngine(timeout: timeout, handwriting: true)
+        notebookEngine = engine
+        return engine
     }
 
     /// Renders a diagram as SVG.
@@ -187,6 +213,17 @@ public final class PlantUMLEngine: @unchecked Sendable {
 
     /// Renders a validated job.
     func render(_ job: PlantUMLRenderer.Job) throws -> PlantUMLSVG {
+        let drawing = try engine(for: job.options.look).layout(job)
+        guard job.options.look == .notebook else { return drawing }
+        do {
+            return PlantUMLSVG(svg: try WebNotebook.shared.svg(drawing.svg), size: drawing.size)
+        } catch {
+            throw PlantUMLError.engine(String(describing: error))
+        }
+    }
+
+    /// Renders a validated job with exact lines, in this engine's fonts.
+    private func layout(_ job: PlantUMLRenderer.Job) throws -> PlantUMLSVG {
         let ticket = Ticket()
         let output: Output
         do {
@@ -317,7 +354,7 @@ public final class PlantUMLEngine: @unchecked Sendable {
         }
         if let failure = value["failure"] as? String { return .failure(failure) }
         guard let raw = value["svg"] as? String, !raw.isEmpty else { throw PlantUMLError.engine("No SVG in the result") }
-        let svg = PlantUMLFonts.drawable(SVGInspection.normalizeFonts(raw))
+        let svg = PlantUMLFonts.drawable(SVGInspection.normalizeFonts(raw, handwriting: slot.handwriting))
         return .image(svg: svg, outcome: SVGInspection.inspect(svg))
     }
 
@@ -355,8 +392,9 @@ public final class PlantUMLEngine: @unchecked Sendable {
         if let context = slot.context { return context }
         let created: JSContext? = JSContext()
         guard let context = created else { throw PlantUMLError.engine("Unable to create a JavaScript context") }
+        let handwriting = slot.handwriting
         let measure: @convention(block) (String, String) -> [Double] = { font, text in
-            TextMeasurer.metrics(of: text, font: font)
+            handwriting ? TextMeasurer.handwritingMetrics(of: text, font: font) : TextMeasurer.metrics(of: text, font: font)
         }
         let graphviz: @convention(block) (String, String) -> [String: String] = { dot, engine in
             Self.layout(dot, engine: engine)

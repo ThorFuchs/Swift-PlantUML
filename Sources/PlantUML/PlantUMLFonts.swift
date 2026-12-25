@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import CoreText
+import DiagramKitWeb
 import Foundation
 import VectorKit
 
@@ -50,6 +51,20 @@ enum PlantUMLFonts {
         }
     }()
 
+    /// The bundled fonts and the system's handwriting font, for the notebook
+    /// look; nil where the system has no such font or doesn't let the app read
+    /// it. The look then keeps the bundled fonts, for measuring and drawing.
+    static let notebookVectorFonts: VectorFontSet? = WebNotebook.fontData.flatMap { handwriting in
+        guard data.count == Face.allCases.count else { return nil }
+        return try? VectorFontSet(fonts: data + [handwriting], sansSerif: Face.sans.rawValue, monospace: Face.mono.rawValue)
+    }
+
+    /// The font set that measured the text of `svg`.
+    static func vectorFonts(for svg: String) throws -> VectorFontSet {
+        if svg.contains(#"font-family="\#(WebNotebook.fontFamily)""#), let fonts = notebookVectorFonts { return fonts }
+        return try vectorFonts.get()
+    }
+
     /// PlantUML shows a JSON or YAML `null` as ␀, which no bundled font has; ∅ stands in for it.
     static func drawable(_ text: String) -> String {
         text.replacingOccurrences(of: "\u{2400}", with: "\u{2205}")
@@ -61,9 +76,10 @@ enum PlantUMLFonts {
         return lower.contains("mono") || lower.contains("courier") || lower.contains("consol") || lower == "menlo"
     }
 
-    /// The bundled family a diagram's `font-family` resolves to.
-    static func resolvedFamily(_ family: String) -> String {
-        isMonospaced(family) ? monoFamily : sansFamily
+    /// The family a diagram's `font-family` resolves to: a bundled one, or the
+    /// system's handwriting font for text that isn't monospaced.
+    static func resolvedFamily(_ family: String, handwriting: Bool = false) -> String {
+        isMonospaced(family) ? monoFamily : handwriting ? WebNotebook.fontFamily : sansFamily
     }
 
     /// The face for a family, weight and style.
@@ -96,6 +112,12 @@ enum TextMeasurer {
         let ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
         let values = [width, Double(ink.maxY), Double(-ink.minY), fontAscent, fontDescent]
         return values.map { $0.isFinite ? $0 : 0 }
+    }
+
+    /// The same in the system's handwriting font, except for monospaced text.
+    static func handwritingMetrics(of text: String, font css: String) -> [Double] {
+        guard !PlantUMLFonts.isMonospaced(parse(css).family) else { return metrics(of: text, font: css) }
+        return WebNotebook.measurer.metrics(of: PlantUMLFonts.drawable(text), font: css)
     }
 
     /// `text` in `font`, with the characters it lacks in DejaVu Sans, as VectorKit draws them.
