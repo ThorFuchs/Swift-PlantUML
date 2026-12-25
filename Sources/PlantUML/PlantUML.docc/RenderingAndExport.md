@@ -18,6 +18,21 @@ func drawings(of sources: [String]) async throws -> [PlantUMLSVG] {
 }
 ```
 
+## The notebook look
+
+Set ``PlantUMLOptions/look`` to `.notebook` for wavering lines and hatched areas on the
+same layout:
+
+```swift
+var options = PlantUMLOptions()
+options.look = .notebook
+```
+
+Text is measured and drawn in Noteworthy, the handwriting font of the system,
+instead of the bundled one; monospaced text stays monospaced. Where the system doesn't have the font, the
+bundled font stays. Areas stay plain where hatching would harm reading, such as
+under light text. The lines come from rough.js in Swift-DiagramKit.
+
 ## PDF and PNG
 
 ``PlantUMLSVG/pdf(renderer:)`` and ``PlantUMLSVG/png(scale:renderer:)`` draw
