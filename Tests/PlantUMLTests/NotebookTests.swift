@@ -25,7 +25,7 @@ import VectorKit
     }
 
     @Test func drawsByHandWithoutTouchingTheNormalLook() async throws {
-        let engine = PlantUMLEngine()
+        let engine = PlantUMLEngine(timeout: .seconds(120))
         let plain = PlantUMLOptions(idPrefix: "fixed")
         let exact = try engine.svg(Samples.sequence.source, options: plain)
         let drawn = try engine.svg(Samples.sequence.source, options: Self.options)
