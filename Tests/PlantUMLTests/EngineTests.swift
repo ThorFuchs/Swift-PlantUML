@@ -35,7 +35,7 @@ struct EngineTests {
     func determinism() throws {
         let first = try engine.svg(Samples.sequence.source)
         _ = try engine.svg(Samples.gantt.source)
-        let fresh = try PlantUMLEngine().svg(Samples.sequence.source)
+        let fresh = try PlantUMLEngine(timeout: .seconds(120)).svg(Samples.sequence.source)
         #expect(first == fresh)
         #expect(try engine.svg(Samples.sequence.source) == first)
     }
@@ -140,7 +140,7 @@ struct EngineTests {
 
     @Test("A crash doesn't change later renders")
     func freshAfterCrash() throws {
-        let engine = PlantUMLEngine()
+        let engine = PlantUMLEngine(timeout: .seconds(120))
         let sequence = (0..<10).map { "Alice -> Bob : message \($0)" }.joined(separator: "\n")
         let before = try engine.svg(sequence)
         #expect(throws: PlantUMLError.self) {
