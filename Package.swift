@@ -10,8 +10,7 @@ let package = Package(
         .library(name: "PlantUML", targets: ["PlantUML"]),
     ],
     dependencies: [
-        // TODO: the first Swift-DiagramKit release with WebNotebook, before this is merged.
-        .package(url: "https://github.com/ThorFuchs/Swift-DiagramKit.git", branch: "claude/project-thread-skdj3g"),
+        .package(url: "https://github.com/ThorFuchs/Swift-DiagramKit.git", from: "0.3.4"),
         .package(url: "https://github.com/ThorFuchs/Swift-GraphViz.git", from: "0.1.0"),
         .package(url: "https://github.com/ThorFuchs/Swift-VectorKit.git", from: "0.1.0"),
     ],
