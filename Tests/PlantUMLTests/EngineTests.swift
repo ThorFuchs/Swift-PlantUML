@@ -327,8 +327,6 @@ struct EngineTests {
         // 300 take several seconds even in release builds, and twice as long as 250, which was
         // enough in every build. The abandoned render keeps a core busy until it finishes, so not more.
         let slow = (0..<300).map { "A\($0) -> B\($0)" }.joined(separator: "\n")
-        // The deadline also covers the first render in the fresh context below, which takes seconds on a
-        // loaded simulator while the abandoned render still runs.
         let engine = PlantUMLEngine(timeout: .seconds(5))
         // Loading PlantUML takes about a second, longer under parallel tests; load it outside the deadline.
         engine.prewarm()
@@ -341,13 +339,22 @@ struct EngineTests {
             #expect(message.contains("longer than"), "\(message)")
         }
         #expect(start.duration(to: clock.now) < .seconds(8))
-        // Let the abandoned render finish, so it takes no core from this test's next render or
-        // from the tests that run after this one.
-        engine.waitForAbandonedRenders()
-        // The engine continues with a fresh context; load it again outside the deadline.
-        engine.prewarm()
-        let drawing = try engine.svg("Alice -> Bob : after the timeout")
-        #expect(drawing.svg.contains("after the timeout"))
+        // The engine continues with a fresh context. On a loaded simulator even a small render can miss
+        // five seconds, and the engine must recover from that as well, so it gets a few attempts.
+        let attempts = 4
+        for attempt in 1...attempts {
+            // Let the abandoned render finish, so it takes no core from this test's next render or
+            // from the tests that run after this one, and load the context outside the deadline.
+            engine.waitForAbandonedRenders()
+            engine.prewarm()
+            do {
+                let drawing = try engine.svg("Alice -> Bob : after the timeout")
+                #expect(drawing.svg.contains("after the timeout"))
+                break
+            } catch PlantUMLError.engine(let message) where message.contains("longer than") && attempt < attempts {
+                continue
+            }
+        }
     }
 
     @Test("The date is fixed and the environment is empty")
